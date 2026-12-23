@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Редактор вопросов — Engliverse</title>
+<script>
+  try {
+    if (localStorage.getItem("eq_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) {}
+</script>
+<!-- Иконка сайта: положите файл logo.png рядом с index.html -->
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script>
+  // Если logo.png не найден — показываем прежнюю иконку-эмодзи.
+  (function () {
+    var probe = new Image();
+    probe.onerror = function () {
+      var l = document.querySelector('link[rel="icon"]');
+      if (l) { l.type = "image/svg+xml"; l.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9D%3C/text%3E%3C/svg%3E"; }
+    };
+    probe.src = "logo.png";
+  })();
+</script>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  /* ============================================================
+     QUESTION-EDITOR.HTML — форма-редактор вопросов (для учителя).
+     ------------------------------------------------------------
+     Палитра/шрифт/стиль карточек повторяют index.html и
+     print-test.html — тот же продукт, а не отдельный инструмент.
+     ------------------------------------------------------------
+     ВАЖНО: это статическое веб-приложение без сервера, поэтому
+     "сохранить" здесь не означает "записать поверх файла на диске".
+     Редактор:
+       1) хранит черновик правок в localStorage браузера (чтобы не
+          потерять работу при случайном закрытии вкладки),
+       2) по кнопке формирует и даёт СКАЧАТЬ готовый файл
+          questions_<тема>.js — этим файлом нужно вручную заменить
+          старый рядом с index.html/path.html.
+  ============================================================ */
+  :root{
+    --green:#58cc02; --green-dark:#46a302;
+    --blue:#1cb0f6; --blue-dark:#1899d6;
+    --yellow:#ffc800; --yellow-dark:#e6a900;
+    --red:#ff4b4b; --red-dark:#ea2b2b;
+    --purple:#ce82ff; --purple-dark:#a559d6;
+    --bg:#f7f7f7; --gray:#e5e5e5;
+    --gray-mid:#cfcfcf; --gray-dark:#afafaf;
+    --text:#3c3c3c; --text-light:#777; --white:#ffffff;
+    --dot-color:#e9e9e9;
+    --tint-blue:#eaf7ff; --tint-blue-border:#bfe6ff;
+    --tint-green:#e6f9d9; --tint-green-soft:#f2fbe9;
+    --tint-red:#ffe4e4; --tint-red-soft:#fff1f0;
+    --tint-purple:#f6ebff; --tint-peach:#ffece9;
+  }
+  :root[data-theme="dark"]{
+    --bg:#131417; --white:#1e2025;
+    --gray:#33363d; --gray-mid:#45484f; --gray-dark:#6c7079;
+    --text:#eceef0; --text-light:#9ba0a8;
+    --dot-color:#2a2c31;
+    --tint-blue:#132a3a; --tint-blue-border:#1f4863;
+    --tint-green:#16301a; --tint-green-soft:#132a17;
+    --tint-red:#3a1c1c; --tint-red-soft:#331c1e;
+    --tint-purple:#2b2140; --tint-peach:#3a2620;
+  }
+  *{ box-sizing: border-box; }
+  html, body{
+    margin:0; padding:0; min-height:100%;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, var(--dot-color) 1.5px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--text);
+    /* Шрифт (Comfortaa) задаётся в fonts.css — там же его можно сменить. */
+    -webkit-tap-highlight-color: transparent;
+    /* Без overflow / overscroll-behavior на html+body: они ломали
+       прокрутку колёсиком мыши на ПК (body становился отдельным
+       скролл-контейнером). Горизонтальный скролл гасим через clip. */
+  }
+  body{ overflow-x: clip; }
+  button, input, select, textarea{ font-family: inherit; }
+
+  /* ---------- ШАПКА ---------- */
+  .topbar{ position: sticky; top:0; z-index:200; background:var(--white); border-bottom:2px solid var(--gray); padding-top:env(safe-area-inset-top, 0px); }
+  .topbar-inner{ max-width:900px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:14px 16px; flex-wrap:wrap; }
+  .back-link{ display:flex; align-items:center; gap:6px; font-weight:800; font-size:14px; color:var(--text); text-decoration:none; padding:8px 10px; border-radius:10px; }
+  .back-link:active{ background:var(--bg); }
+  .topbar-title{ font-weight:800; font-size:17px; color:var(--purple-dark); }
+  .theme-toggle-btn{ flex-shrink:0; width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:var(--white); border:2px solid var(--gray); border-radius:11px; font-size:16px; cursor:pointer; }
+  .theme-toggle-btn:active{ transform: translateY(1px); }
+
+  /* ---------- LAYOUT ---------- */
+  .builder{ max-width:900px; margin:0 auto; padding:22px 16px 140px; }
+  .page-title{ font-size:22px; font-weight:800; margin:0 0 6px; }
+  .page-subtitle{ font-size:14px; color:var(--text-light); margin:0 0 22px; line-height:1.5; }
+
+  .section-card{ background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:16px; padding:18px; margin-bottom:18px; }
+  .section-title{ font-weight:800; font-size:16px; margin:0 0 14px; }
+
+  /* ---------- ВЫБОР ТЕМЫ (те же классы, что в print-test.html) ---------- */
+  .topic-search{ width:100%; padding:12px 14px; border:2px solid var(--gray); border-radius:12px; font-size:16px; font-family:inherit; margin-bottom:12px; }
+  .topic-search:focus{ outline:none; border-color:var(--blue); }
+  .topic-list{ display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; padding-right:2px; }
+  .topic-pill{ text-align:left; background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:12px; padding:11px 14px; font-weight:700; font-size:14px; font-family:inherit; color:var(--text); cursor:pointer; transition: transform .04s ease, border-color .15s ease, background .15s ease, color .15s ease; }
+  .topic-pill:active{ transform: translateY(2px); border-bottom-width:2px; }
+  .topic-pill.active{ border-color:var(--blue); background:var(--tint-blue); color:var(--blue-dark); }
+  .topic-empty{ padding:14px; color:var(--text-light); font-weight:700; font-size:14px; }
+  .topic-hint{ font-size:12px; color:var(--text-light); margin:0 0 10px; line-height:1.5; }
+
+  /* ---------- СТАТУС ЧЕРНОВИКА ---------- */
+  .draft-status{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; background:var(--tint-blue); border:1px solid var(--tint-blue-border); border-radius:12px; padding:10px 14px; margin-bottom:16px; font-size:13px; font-weight:700; color:var(--blue-dark); }
+  .draft-status.is-original{ background:var(--bg); border-color:var(--gray); color:var(--text-light); }
+  .reset-draft-link{ background:none; border:none; color:var(--red-dark); font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer; padding:0; font-family:inherit; }
+
+  /* ---------- ВКЛАДКИ ТИПОВ ЗАДАНИЙ ---------- */
+  .qe-tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .qe-tab-btn{ background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:12px; padding:9px 14px; font-weight:800; font-size:13px; color:var(--text); cursor:pointer; transition: transform .04s ease, border-color .15s ease, background .15s ease, color .15s ease; }
+  .qe-tab-btn:active{ transform: translateY(2px); border-bottom-width:2px; }
+  .qe-tab-btn.active{ border-color:var(--purple); background:var(--tint-purple); color:var(--purple-dark); }
+
+  /* ---------- КАРТОЧКА ОДНОГО ВОПРОСА ---------- */
+  .qe-row{ background:var(--bg); border:1px solid var(--gray); border-radius:12px; padding:12px 14px; margin-bottom:12px; }
+  .qe-row-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
+  .qe-row-num{ font-size:11px; font-weight:800; color:var(--gray-dark); text-transform:uppercase; letter-spacing:.04em; }
+  .qe-row-actions{ display:flex; gap:4px; }
+  .qe-icon-btn{ background:var(--white); border:1px solid var(--gray); border-radius:8px; width:28px; height:28px; font-size:13px; line-height:1; cursor:pointer; color:var(--text-light); display:flex; align-items:center; justify-content:center; }
+  .qe-icon-btn:hover{ color:var(--text); }
+  .qe-icon-btn.danger:hover{ color:var(--red-dark); border-color:var(--red); }
+
+  .qe-field-label{ display:block; font-size:11px; font-weight:800; color:var(--text-light); text-transform:uppercase; letter-spacing:.03em; margin:8px 0 4px; }
+  .qe-field-label:first-child{ margin-top:0; }
+  .qe-text-input{ width:100%; padding:9px 11px; border:2px solid var(--gray); border-radius:10px; font-size:16px; background:var(--white); }
+  .qe-text-input:focus{ outline:none; border-color:var(--blue); }
+
+  .qe-options-list{ display:flex; flex-direction:column; gap:6px; }
+  .qe-option-row{ display:flex; align-items:center; gap:8px; }
+  .qe-option-row input[type=radio]{ width:17px; height:17px; flex-shrink:0; accent-color: var(--green); }
+  .qe-option-row .qe-text-input{ flex:1; }
+
+  .qe-tokens-list{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .qe-token{ display:flex; align-items:center; gap:4px; background:var(--white); border:2px solid var(--gray); border-radius:8px; padding:4px 4px 4px 8px; }
+  .qe-token input{ border:none; background:none; font-size:16px; font-weight:700; width:72px; padding:2px; }
+  .qe-token input:focus{ outline:none; }
+  .qe-token button{ background:none; border:none; color:var(--gray-dark); cursor:pointer; font-size:13px; padding:2px 4px; }
+  .qe-token button:hover{ color:var(--red-dark); }
+
+  .qe-mini-btn{ display:inline-block; border:none; border-radius:9px; padding:7px 12px; font-weight:800; font-size:12px; color:#fff; cursor:pointer; }
+  .qe-mini-btn.blue{ background: var(--blue); }
+  .qe-mini-btn.gray{ background: var(--gray-dark); }
+  .qe-mini-row{ display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+
+  .qe-type-select{ padding:8px 10px; border:2px solid var(--purple); border-radius:9px; font-size:13px; font-weight:800; color:var(--purple-dark); background:var(--tint-purple); margin-bottom:10px; }
+
+  .qe-add-row-btn{ display:block; width:100%; border:2px dashed var(--gray-mid); background:none; border-radius:12px; padding:12px; font-weight:800; font-size:14px; color:var(--text-light); cursor:pointer; }
+  .qe-add-row-btn:hover{ color:var(--blue-dark); border-color:var(--blue); }
+
+  /* ---------- НИЖНЯЯ ПАНЕЛЬ ---------- */
+  .sticky-footer{ position:fixed; left:0; right:0; bottom:0; background:var(--white); border-top:2px solid var(--gray); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); z-index:150; }
+  .sticky-footer-inner{ max-width:900px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .footer-left{ font-size:13px; font-weight:700; color:var(--text-light); }
+  .footer-buttons{ display:flex; gap:10px; flex-wrap:wrap; }
+  .footer-btn{ flex-shrink:0; border:none; border-radius:14px; padding:12px 18px; font-size:14px; font-weight:800; color:#fff; cursor:pointer; font-family:inherit; }
+  .footer-btn.download{ background:var(--green); box-shadow:0 4px 0 var(--green-dark); }
+  .footer-btn.download:active{ transform: translateY(4px); box-shadow:0 0 0 var(--green-dark); }
+  .footer-btn.copy{ background:var(--blue); box-shadow:0 4px 0 var(--blue-dark); }
+  .footer-btn.copy:active{ transform: translateY(4px); box-shadow:0 0 0 var(--blue-dark); }
+
+  .hint-text{ font-size:12px; color:var(--text-light); margin:2px 0 0; line-height:1.5; }
+  .empty-editor-msg{ text-align:center; color:var(--text-light); font-weight:700; padding:36px 14px; }
+
+  @media (max-width: 420px){ .topbar-title{ display:none; } }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#58cc02">
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="back-link"><i data-icon="arrow-left"></i> Темы</a>
+      <span class="topbar-title"><i data-icon="edit"></i> Редактор вопросов</span>
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Включить тёмную тему" aria-label="Включить тёмную тему" style="margin-left:auto;"><i data-icon="moon"></i></button>
+      <a href="print-test.html" class="back-link"><i data-icon="printer"></i> Тест для печати</a>
+    </div>
+  </header>
+
+  <main class="builder">
+    <h1 class="page-title">Редактор вопросов</h1>
+    <p class="page-subtitle">Выберите тему, редактируйте вопросы в форме. Работа автосохраняется в этом браузере. Когда всё готово, скачайте файл и замените им старый <code>questions_&lt;тема&gt;.js</code> рядом с index.html.</p>
+
+    <section class="section-card">
+      <div class="section-title">1. Выберите тему</div>
+      <input type="text" id="topicSearch" class="topic-search" placeholder="Поиск темы...">
+      <p class="topic-hint">Показаны только обычные темы. Редактируйте времена по отдельности.</p>
+      <div class="topic-list" id="topicList"></div>
+    </section>
+
+    <section class="section-card" id="editorSection" style="display:none;">
+      <div class="section-title" id="editorSectionTitle">2. Редактируйте вопросы</div>
+      <div class="draft-status" id="draftStatus"></div>
+      <div class="qe-tabs" id="qeTabs"></div>
+      <div id="qeTabBody"></div>
+    </section>
+
+    <div id="emptyState" class="empty-editor-msg">Выберите тему выше, чтобы начать редактирование.</div>
+  </main>
+
+  <div class="sticky-footer" id="footer" style="display:none;">
+    <div class="sticky-footer-inner">
+      <div class="footer-left" id="footerCounts">—</div>
+      <div class="footer-buttons">
+        <button type="button" class="footer-btn copy" id="copyBtn"><i data-icon="clipboard"></i> Копировать код</button>
+        <button type="button" class="footer-btn download" id="downloadBtn"><i data-icon="download"></i> Скачать файл</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="topics-config.js"></script>
+<script src="icons.js"></script>
+<script src="scroll-top.js"></script>
+<script src="mascot.js"></script>
+<script>
+"use strict";
+
+/* ============================================================
+   ОБЩЕЕ
+============================================================ */
+const DRAFT_PREFIX = "eq_qeditorDraft_";
+function draftKey(topicId) { return DRAFT_PREFIX + topicId; }
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// Сбрасывает глобальные переменные с вопросами перед подключением
+// очередного questions_*.js — иначе при переключении темы БЕЗ
+// перезагрузки страницы переменная (чаще всего cardData) может
+// "протечь" из предыдущей темы, которая её объявляла, в текущую,
+// которая её вовсе не объявляет.
+function resetQuestionGlobals() {
+  window.mcData = undefined;
+  window.buildData = undefined;
+  window.inputData = undefined;
+  window.cardData = undefined;
+  window.controlData = undefined;
+}
+
+let state = null; // { topicId, title, hasCard, mc, build, input, card, control }
+let activeTab = "mc";
+
+/* ============================================================
+   1. СПИСОК ТЕМ (только "обычные", с своим questionsFile)
+============================================================ */
+const topicListEl = document.getElementById("topicList");
+const allTopicIds = Object.keys(TOPICS).filter(id => !!TOPICS[id].questionsFile && !Array.isArray(TOPICS[id].topicIds));
+let currentTopicId = null;
+
+function renderTopicList(filter) {
+  const f = (filter || "").trim().toLowerCase();
+  topicListEl.innerHTML = "";
+  let shown = 0;
+  allTopicIds.forEach(id => {
+    const meta = TOPICS[id];
+    if (f && !meta.title.toLowerCase().includes(f)) return;
+    shown++;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "topic-pill" + (id === currentTopicId ? " active" : "");
+    btn.textContent = meta.title;
+    btn.onclick = () => selectTopic(id);
+    topicListEl.appendChild(btn);
+  });
+  if (!shown) topicListEl.innerHTML = '<div class="topic-empty">Ничего не найдено</div>';
+}
+document.getElementById("topicSearch").addEventListener("input", e => renderTopicList(e.target.value));
+renderTopicList("");
+
+/* ============================================================
+   2. ЗАГРУЗКА ДАННЫХ ТЕМЫ (файл ИЛИ черновик из localStorage)
+============================================================ */
+function loadTopic(id) {
+  resetQuestionGlobals();
+  const meta = TOPICS[id];
+  const s = document.createElement("script");
+  s.src = meta.questionsFile;
+  s.onload = () => {
+    const original = {
+      mc: (typeof mcData !== "undefined") ? mcData.slice() : [],
+      build: (typeof buildData !== "undefined") ? buildData.slice() : [],
+      input: (typeof inputData !== "undefined") ? inputData.slice() : [],
+      card: (typeof cardData !== "undefined") ? cardData.slice() : null,
+      control: (typeof controlData !== "undefined") ? controlData.slice() : []
+    };
+    applyLoadedTopic(id, meta.title, original);
+  };
+  s.onerror = () => {
+    document.getElementById("editorSectionTitle").textContent = "2. Редактируйте вопросы";
+    document.getElementById("qeTabBody").innerHTML =
+      '<div class="topic-empty">Не удалось загрузить файл "' + escapeHtml(meta.questionsFile) + '".</div>';
+  };
+  document.body.appendChild(s);
+}
+
+function applyLoadedTopic(id, title, original) {
+  const draftRaw = (() => {
+    try { return localStorage.getItem(draftKey(id)); } catch (e) { return null; }
+  })();
+  let draft = null;
+  if (draftRaw) {
+    try { draft = JSON.parse(draftRaw); } catch (e) { draft = null; }
+  }
+
+  state = {
+    topicId: id,
+    title: title,
+    hasCard: original.card !== null,
+    hasDraft: !!draft,
+    mc: draft ? draft.mc : original.mc,
+    build: draft ? draft.build : original.build,
+    input: draft ? draft.input : original.input,
+    card: draft ? draft.card : (original.card || []),
+    control: draft ? draft.control : original.control
+  };
+  state._original = original; // для кнопки "Сбросить к файлу"
+
+  activeTab = "mc";
+  document.getElementById("emptyState").style.display = "none";
+  document.getElementById("editorSection").style.display = "block";
+  document.getElementById("footer").style.display = "block";
+  document.getElementById("editorSectionTitle").textContent = "2. Редактируйте вопросы — " + title;
+  renderDraftStatus();
+  renderTabs();
+  renderActiveTabBody();
+  updateFooterCounts();
+}
+
+function selectTopic(id) {
+  currentTopicId = id;
+  renderTopicList(document.getElementById("topicSearch").value);
+  document.getElementById("qeTabBody").innerHTML = '<div class="topic-empty">Загрузка...</div>';
+  document.getElementById("editorSection").style.display = "block";
+  loadTopic(id);
+}
+
+/* ============================================================
+   3. СОХРАНЕНИЕ ЧЕРНОВИКА В localStorage
+============================================================ */
+function saveDraft() {
+  if (!state) return;
+  state.hasDraft = true;
+  try {
+    localStorage.setItem(draftKey(state.topicId), JSON.stringify({
+      mc: state.mc, build: state.build, input: state.input, card: state.card, control: state.control
+    }));
+  } catch (e) { /* хранилище недоступно — не критично, можно скачать файл вручную */ }
+  renderDraftStatus();
+  updateFooterCounts();
+}
+
+function renderDraftStatus() {
+  const el = document.getElementById("draftStatus");
+  if (state.hasDraft) {
+    el.className = "draft-status";
+    el.innerHTML = '<span>' + icon("pencil") + ' Показан черновик из этого браузера (ещё не скачан как файл).</span>' +
+      '<button type="button" class="reset-draft-link" id="resetDraftBtn">Сбросить к исходному файлу</button>';
+    document.getElementById("resetDraftBtn").onclick = () => {
+      if (!confirm("Отменить все правки этой темы и вернуться к исходному файлу? Черновик в браузере будет удалён.")) return;
+      try { localStorage.removeItem(draftKey(state.topicId)); } catch (e) {}
+      const orig = state._original;
+      applyLoadedTopic(state.topicId, state.title, orig);
+    };
+  } else {
+    el.className = "draft-status is-original";
+    el.innerHTML = '<span>' + icon("file") + ' Показан исходный файл ' + escapeHtml(TOPICS[state.topicId].questionsFile) + ' (правок ещё нет).</span>';
+  }
+}
+
+function updateFooterCounts() {
+  document.getElementById("footerCounts").textContent =
+    "Выбор: " + state.mc.length + " · Собери: " + state.build.length + " · Впиши: " + state.input.length +
+    (state.hasCard ? " · Карточки: " + state.card.length : "") +
+    " · Контрольные: " + state.control.length;
+}
+
+/* ============================================================
+   4. ВКЛАДКИ ТИПОВ ЗАДАНИЙ
+============================================================ */
+function renderTabs() {
+  const tabs = [
+    { id: "mc", label: "Выбор", count: state.mc.length },
+    { id: "build", label: "Собери", count: state.build.length },
+    { id: "input", label: "Впиши", count: state.input.length }
+  ];
+  if (state.hasCard) tabs.push({ id: "card", label: "Карточки", count: state.card.length });
+  tabs.push({ id: "control", label: "Контрольные", count: state.control.length });
+
+  const wrap = document.getElementById("qeTabs");
+  wrap.innerHTML = "";
+  tabs.forEach(t => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "qe-tab-btn" + (t.id === activeTab ? " active" : "");
+    btn.textContent = t.label + " (" + t.count + ")";
+    btn.onclick = () => { activeTab = t.id; renderTabs(); renderActiveTabBody(); };
+    wrap.appendChild(btn);
+  });
+}
+
+function renderActiveTabBody() {
+  const body = document.getElementById("qeTabBody");
+  body.innerHTML = "";
+  if (activeTab === "mc") renderMcTab(body);
+  else if (activeTab === "build") renderBuildTab(body);
+  else if (activeTab === "input") renderInputTab(body);
+  else if (activeTab === "card") renderCardTab(body);
+  else if (activeTab === "control") renderControlTab(body);
+}
+
+function rerenderCurrentTab() {
+  renderTabs();
+  renderActiveTabBody();
+  updateFooterCounts();
+}
+
+/* Небольшая шапка карточки вопроса: номер + переместить + удалить. */
+function buildRowTop(index, total, onMove, onDelete) {
+  const top = document.createElement("div");
+  top.className = "qe-row-top";
+  const num = document.createElement("span");
+  num.className = "qe-row-num";
+  num.textContent = "#" + (index + 1);
+  const actions = document.createElement("div");
+  actions.className = "qe-row-actions";
+
+  const upBtn = document.createElement("button");
+  upBtn.type = "button"; upBtn.className = "qe-icon-btn"; upBtn.title = "Переместить выше"; upBtn.innerHTML = icon("arrow-up");
+  upBtn.disabled = index === 0;
+  upBtn.onclick = () => onMove(-1);
+
+  const downBtn = document.createElement("button");
+  downBtn.type = "button"; downBtn.className = "qe-icon-btn"; downBtn.title = "Переместить ниже"; downBtn.innerHTML = icon("arrow-down");
+  downBtn.disabled = index === total - 1;
+  downBtn.onclick = () => onMove(1);
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button"; delBtn.className = "qe-icon-btn danger"; delBtn.title = "Удалить вопрос"; delBtn.innerHTML = icon("x");
+  delBtn.onclick = onDelete;
+
+  actions.appendChild(upBtn); actions.appendChild(downBtn); actions.appendChild(delBtn);
+  top.appendChild(num); top.appendChild(actions);
+  return top;
+}
+
+function moveInArray(arr, index, delta) {
+  const j = index + delta;
+  if (j < 0 || j >= arr.length) return;
+  const tmp = arr[index]; arr[index] = arr[j]; arr[j] = tmp;
+}
+
+/* ============================================================
+   5. ВКЛАДКА "ВЫБОР ВАРИАНТА" (mcData)
+============================================================ */
+function renderMcTab(body) {
+  if (state.mc.length === 0) {
+    body.innerHTML = '<div class="topic-empty">Пока нет вопросов этого типа.</div>';
+  }
+  state.mc.forEach((row, i) => {
+    const [prompt, options, correctIdx] = row;
+    const card = document.createElement("div");
+    card.className = "qe-row";
+    card.appendChild(buildRowTop(i, state.mc.length,
+      d => { moveInArray(state.mc, i, d); saveDraft(); rerenderCurrentTab(); },
+      () => { if (confirm("Удалить этот вопрос?")) { state.mc.splice(i, 1); saveDraft(); rerenderCurrentTab(); } }
+    ));
+
+    const promptLabel = document.createElement("label");
+    promptLabel.className = "qe-field-label"; promptLabel.textContent = "Текст вопроса (используйте ___ для пропуска)";
+    const promptInput = document.createElement("input");
+    promptInput.className = "qe-text-input"; promptInput.type = "text"; promptInput.value = prompt;
+    promptInput.oninput = () => { row[0] = promptInput.value; saveDraft(); };
+    card.appendChild(promptLabel); card.appendChild(promptInput);
+
+    const optsLabel = document.createElement("label");
+    optsLabel.className = "qe-field-label"; optsLabel.textContent = "Варианты ответа (отметьте правильный)";
+    card.appendChild(optsLabel);
+
+    const optsList = document.createElement("div");
+    optsList.className = "qe-options-list";
+    const radioName = "mc-correct-" + i + "-" + Math.random().toString(36).slice(2);
+    options.forEach((opt, j) => {
+      const optRow = document.createElement("div");
+      optRow.className = "qe-option-row";
+      const radio = document.createElement("input");
+      radio.type = "radio"; radio.name = radioName; radio.checked = j === correctIdx;
+      radio.onchange = () => { row[2] = j; saveDraft(); };
+      const optInput = document.createElement("input");
+      optInput.className = "qe-text-input"; optInput.type = "text"; optInput.value = opt;
+      optInput.oninput = () => { options[j] = optInput.value; saveDraft(); };
+      optRow.appendChild(radio); optRow.appendChild(optInput);
+      if (options.length > 2) {
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button"; rmBtn.className = "qe-icon-btn danger"; rmBtn.innerHTML = icon("x"); rmBtn.title = "Удалить вариант";
+        rmBtn.onclick = () => {
+          options.splice(j, 1);
+          if (row[2] >= options.length) row[2] = options.length - 1;
+          saveDraft(); rerenderCurrentTab();
+        };
+        optRow.appendChild(rmBtn);
+      }
+      optsList.appendChild(optRow);
+    });
+    card.appendChild(optsList);
+
+    const addOptBtn = document.createElement("button");
+    addOptBtn.type = "button"; addOptBtn.className = "qe-mini-btn gray"; addOptBtn.style.marginTop = "8px";
+    addOptBtn.textContent = "+ Добавить вариант";
+    addOptBtn.onclick = () => { options.push("новый вариант"); saveDraft(); rerenderCurrentTab(); };
+    card.appendChild(addOptBtn);
+
+    body.appendChild(card);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button"; addBtn.className = "qe-add-row-btn";
+  addBtn.textContent = "+ Добавить вопрос";
+  addBtn.onclick = () => {
+    state.mc.push(["Новый вопрос с ___", ["вариант 1", "вариант 2", "вариант 3"], 0]);
+    saveDraft(); rerenderCurrentTab();
+  };
+  body.appendChild(addBtn);
+}
+
+/* ============================================================
+   6. ВКЛАДКА "СОБЕРИ ПРЕДЛОЖЕНИЕ" (buildData)
+============================================================ */
+function splitSentenceToWords(sentence) {
+  const trimmed = (sentence || "").trim();
+  const m = trimmed.match(/^(.*?)([?!.])?$/);
+  const base = (m ? m[1] : trimmed).trim();
+  const punct = m ? m[2] : null;
+  const words = base.length ? base.split(/\s+/) : [];
+  if (punct) words.push(punct);
+  return words;
+}
+
+function renderBuildTab(body) {
+  if (state.build.length === 0) {
+    body.innerHTML = '<div class="topic-empty">Пока нет вопросов этого типа.</div>';
+  }
+  state.build.forEach((row, i) => {
+    const words = row[0];
+    const card = document.createElement("div");
+    card.className = "qe-row";
+    card.appendChild(buildRowTop(i, state.build.length,
+      d => { moveInArray(state.build, i, d); saveDraft(); rerenderCurrentTab(); },
+      () => { if (confirm("Удалить этот вопрос?")) { state.build.splice(i, 1); saveDraft(); rerenderCurrentTab(); } }
+    ));
+
+    const wordsLabel = document.createElement("label");
+    wordsLabel.className = "qe-field-label"; wordsLabel.textContent = "Слова-«плитки» (перемешиваются в задании)";
+    card.appendChild(wordsLabel);
+
+    const tokensList = document.createElement("div");
+    tokensList.className = "qe-tokens-list";
+    words.forEach((w, j) => {
+      const chip = document.createElement("div");
+      chip.className = "qe-token";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.value = w;
+      inp.style.width = Math.max(28, w.length * 8) + "px";
+      inp.oninput = () => { words[j] = inp.value; saveDraft(); };
+      const rm = document.createElement("button");
+      rm.type = "button"; rm.innerHTML = icon("x"); rm.title = "Убрать слово";
+      rm.onclick = () => { words.splice(j, 1); saveDraft(); rerenderCurrentTab(); };
+      chip.appendChild(inp); chip.appendChild(rm);
+      tokensList.appendChild(chip);
+    });
+    card.appendChild(tokensList);
+
+    const addWordBtn = document.createElement("button");
+    addWordBtn.type = "button"; addWordBtn.className = "qe-mini-btn gray";
+    addWordBtn.textContent = "+ Слово";
+    addWordBtn.onclick = () => { words.push("слово"); saveDraft(); rerenderCurrentTab(); };
+    card.appendChild(addWordBtn);
+
+    const sentLabel = document.createElement("label");
+    sentLabel.className = "qe-field-label"; sentLabel.textContent = "Правильное предложение целиком";
+    const sentInput = document.createElement("input");
+    sentInput.className = "qe-text-input"; sentInput.type = "text"; sentInput.value = row[1];
+    sentInput.oninput = () => { row[1] = sentInput.value; saveDraft(); };
+    card.appendChild(sentLabel); card.appendChild(sentInput);
+
+    const helperRow = document.createElement("div");
+    helperRow.className = "qe-mini-row";
+    const splitBtn = document.createElement("button");
+    splitBtn.type = "button"; splitBtn.className = "qe-mini-btn blue";
+    splitBtn.innerHTML = icon("split") + " Разбить предложение на слова";
+    splitBtn.title = "Заменить плитки словами из предложения выше";
+    splitBtn.onclick = () => {
+      row[0] = splitSentenceToWords(row[1]);
+      saveDraft(); rerenderCurrentTab();
+    };
+    const joinBtn = document.createElement("button");
+    joinBtn.type = "button"; joinBtn.className = "qe-mini-btn gray";
+    joinBtn.innerHTML = icon("join") + " Собрать предложение из слов";
+    joinBtn.title = "Заполнить предложение, соединив плитки пробелом";
+    joinBtn.onclick = () => {
+      row[1] = words.join(" ").replace(/\s+([?!.])$/, "$1");
+      saveDraft(); rerenderCurrentTab();
+    };
+    helperRow.appendChild(splitBtn); helperRow.appendChild(joinBtn);
+    card.appendChild(helperRow);
+
+    body.appendChild(card);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button"; addBtn.className = "qe-add-row-btn";
+  addBtn.textContent = "+ Добавить вопрос";
+  addBtn.onclick = () => {
+    state.build.push([["новое", "предложение"], "Новое предложение"]);
+    saveDraft(); rerenderCurrentTab();
+  };
+  body.appendChild(addBtn);
+}
+
+/* ============================================================
+   7. ВКЛАДКА "ВПИШИ СЛОВО" (inputData)
+============================================================ */
+function renderInputTab(body) {
+  if (state.input.length === 0) {
+    body.innerHTML = '<div class="topic-empty">Пока нет вопросов этого типа.</div>';
+  }
+  state.input.forEach((row, i) => {
+    const card = document.createElement("div");
+    card.className = "qe-row";
+    card.appendChild(buildRowTop(i, state.input.length,
+      d => { moveInArray(state.input, i, d); saveDraft(); rerenderCurrentTab(); },
+      () => { if (confirm("Удалить этот вопрос?")) { state.input.splice(i, 1); saveDraft(); rerenderCurrentTab(); } }
+    ));
+
+    const pLabel = document.createElement("label");
+    pLabel.className = "qe-field-label"; pLabel.textContent = "Текст вопроса (с подсказкой в скобках)";
+    const pInput = document.createElement("input");
+    pInput.className = "qe-text-input"; pInput.type = "text"; pInput.value = row[0];
+    pInput.oninput = () => { row[0] = pInput.value; saveDraft(); };
+
+    const aLabel = document.createElement("label");
+    aLabel.className = "qe-field-label"; aLabel.textContent = "Правильный ответ";
+    const aInput = document.createElement("input");
+    aInput.className = "qe-text-input"; aInput.type = "text"; aInput.value = row[1];
+    aInput.oninput = () => { row[1] = aInput.value; saveDraft(); };
+
+    card.appendChild(pLabel); card.appendChild(pInput);
+    card.appendChild(aLabel); card.appendChild(aInput);
+    body.appendChild(card);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button"; addBtn.className = "qe-add-row-btn";
+  addBtn.textContent = "+ Добавить вопрос";
+  addBtn.onclick = () => { state.input.push(["Новый вопрос", "ответ"]); saveDraft(); rerenderCurrentTab(); };
+  body.appendChild(addBtn);
+}
+
+/* ============================================================
+   8. ВКЛАДКА "КАРТОЧКИ" (cardData, только для лексики)
+============================================================ */
+function renderCardTab(body) {
+  if (state.card.length === 0) {
+    body.innerHTML = '<div class="topic-empty">Пока нет карточек.</div>';
+  }
+  state.card.forEach((pair, i) => {
+    const card = document.createElement("div");
+    card.className = "qe-row";
+    card.appendChild(buildRowTop(i, state.card.length,
+      d => { moveInArray(state.card, i, d); saveDraft(); rerenderCurrentTab(); },
+      () => { if (confirm("Удалить эту карточку?")) { state.card.splice(i, 1); saveDraft(); rerenderCurrentTab(); } }
+    ));
+
+    const enLabel = document.createElement("label");
+    enLabel.className = "qe-field-label"; enLabel.textContent = "Английское слово";
+    const enInput = document.createElement("input");
+    enInput.className = "qe-text-input"; enInput.type = "text"; enInput.value = pair[0];
+    enInput.oninput = () => { pair[0] = enInput.value; saveDraft(); };
+
+    const ruLabel = document.createElement("label");
+    ruLabel.className = "qe-field-label"; ruLabel.textContent = "Русский перевод";
+    const ruInput = document.createElement("input");
+    ruInput.className = "qe-text-input"; ruInput.type = "text"; ruInput.value = pair[1];
+    ruInput.oninput = () => { pair[1] = ruInput.value; saveDraft(); };
+
+    card.appendChild(enLabel); card.appendChild(enInput);
+    card.appendChild(ruLabel); card.appendChild(ruInput);
+    body.appendChild(card);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button"; addBtn.className = "qe-add-row-btn";
+  addBtn.textContent = "+ Добавить карточку";
+  addBtn.onclick = () => { state.card.push(["word", "перевод"]); saveDraft(); rerenderCurrentTab(); };
+  body.appendChild(addBtn);
+}
+
+/* ============================================================
+   9. ВКЛАДКА "КОНТРОЛЬНЫЕ" (controlData — каждый 10-й уровень)
+   ------------------------------------------------------------
+   Формат строки: [тип, ...поля], тип решает, какие поля показать.
+   Поддерживаемые типы: mc, build, input, card (card — только если
+   у темы вообще есть карточки).
+============================================================ */
+function blankControlRow(type) {
+  if (type === "mc") return ["mc", "Новый вопрос с ___", ["вариант 1", "вариант 2", "вариант 3"], 0];
+  if (type === "build") return ["build", ["новое", "предложение"], "Новое предложение"];
+  if (type === "card") return ["card", "word", "перевод"];
+  return ["input", "Новый вопрос", "ответ"];
+}
+
+function renderControlTab(body) {
+  const info = document.createElement("p");
+  info.className = "hint-text";
+  info.style.marginBottom = "12px";
+  info.textContent = "Эти вопросы попадают только в контрольные работы (каждый 10-й уровень дорожки).";
+  body.appendChild(info);
+
+  if (state.control.length === 0) {
+    body.appendChild(Object.assign(document.createElement("div"), { className: "topic-empty", textContent: "Пока нет контрольных вопросов." }));
+  }
+
+  state.control.forEach((row, i) => {
+    const type = row[0];
+    const card = document.createElement("div");
+    card.className = "qe-row";
+    card.appendChild(buildRowTop(i, state.control.length,
+      d => { moveInArray(state.control, i, d); saveDraft(); rerenderCurrentTab(); },
+      () => { if (confirm("Удалить этот вопрос?")) { state.control.splice(i, 1); saveDraft(); rerenderCurrentTab(); } }
+    ));
+
+    const typeSelect = document.createElement("select");
+    typeSelect.className = "qe-type-select";
+    const typeOptions = [["mc", "Выбор варианта"], ["build", "Собери предложение"], ["input", "Впиши слово"]];
+    if (state.hasCard || type === "card") typeOptions.push(["card", "Карточка"]);
+    typeOptions.forEach(([val, label]) => {
+      const opt = document.createElement("option");
+      opt.value = val; opt.textContent = label; opt.selected = val === type;
+      typeSelect.appendChild(opt);
+    });
+    typeSelect.onchange = () => {
+      state.control[i] = blankControlRow(typeSelect.value);
+      saveDraft(); rerenderCurrentTab();
+    };
+    card.appendChild(typeSelect);
+
+    if (type === "mc") {
+      const [, prompt, options, correctIdx] = row;
+      const pLabel = document.createElement("label");
+      pLabel.className = "qe-field-label"; pLabel.textContent = "Текст вопроса (используйте ___ для пропуска)";
+      const pInput = document.createElement("input");
+      pInput.className = "qe-text-input"; pInput.type = "text"; pInput.value = prompt;
+      pInput.oninput = () => { row[1] = pInput.value; saveDraft(); };
+      card.appendChild(pLabel); card.appendChild(pInput);
+
+      const optsLabel = document.createElement("label");
+      optsLabel.className = "qe-field-label"; optsLabel.textContent = "Варианты ответа (отметьте правильный)";
+      card.appendChild(optsLabel);
+      const optsList = document.createElement("div");
+      optsList.className = "qe-options-list";
+      const radioName = "ctrl-correct-" + i + "-" + Math.random().toString(36).slice(2);
+      options.forEach((opt, j) => {
+        const optRow = document.createElement("div");
+        optRow.className = "qe-option-row";
+        const radio = document.createElement("input");
+        radio.type = "radio"; radio.name = radioName; radio.checked = j === correctIdx;
+        radio.onchange = () => { row[3] = j; saveDraft(); };
+        const optInput = document.createElement("input");
+        optInput.className = "qe-text-input"; optInput.type = "text"; optInput.value = opt;
+        optInput.oninput = () => { options[j] = optInput.value; saveDraft(); };
+        optRow.appendChild(radio); optRow.appendChild(optInput);
+        if (options.length > 2) {
+          const rmBtn = document.createElement("button");
+          rmBtn.type = "button"; rmBtn.className = "qe-icon-btn danger"; rmBtn.innerHTML = icon("x");
+          rmBtn.onclick = () => { options.splice(j, 1); if (row[3] >= options.length) row[3] = options.length - 1; saveDraft(); rerenderCurrentTab(); };
+          optRow.appendChild(rmBtn);
+        }
+        optsList.appendChild(optRow);
+      });
+      card.appendChild(optsList);
+      const addOptBtn = document.createElement("button");
+      addOptBtn.type = "button"; addOptBtn.className = "qe-mini-btn gray"; addOptBtn.style.marginTop = "8px";
+      addOptBtn.textContent = "+ Добавить вариант";
+      addOptBtn.onclick = () => { options.push("новый вариант"); saveDraft(); rerenderCurrentTab(); };
+      card.appendChild(addOptBtn);
+
+    } else if (type === "build") {
+      const words = row[1];
+      const wordsLabel = document.createElement("label");
+      wordsLabel.className = "qe-field-label"; wordsLabel.textContent = "Слова-«плитки»";
+      card.appendChild(wordsLabel);
+      const tokensList = document.createElement("div");
+      tokensList.className = "qe-tokens-list";
+      words.forEach((w, j) => {
+        const chip = document.createElement("div");
+        chip.className = "qe-token";
+        const inp = document.createElement("input");
+        inp.type = "text"; inp.value = w; inp.style.width = Math.max(28, w.length * 8) + "px";
+        inp.oninput = () => { words[j] = inp.value; saveDraft(); };
+        const rm = document.createElement("button");
+        rm.type = "button"; rm.innerHTML = icon("x");
+        rm.onclick = () => { words.splice(j, 1); saveDraft(); rerenderCurrentTab(); };
+        chip.appendChild(inp); chip.appendChild(rm);
+        tokensList.appendChild(chip);
+      });
+      card.appendChild(tokensList);
+      const addWordBtn = document.createElement("button");
+      addWordBtn.type = "button"; addWordBtn.className = "qe-mini-btn gray";
+      addWordBtn.textContent = "+ Слово";
+      addWordBtn.onclick = () => { words.push("слово"); saveDraft(); rerenderCurrentTab(); };
+      card.appendChild(addWordBtn);
+
+      const sentLabel = document.createElement("label");
+      sentLabel.className = "qe-field-label"; sentLabel.textContent = "Правильное предложение целиком";
+      const sentInput = document.createElement("input");
+      sentInput.className = "qe-text-input"; sentInput.type = "text"; sentInput.value = row[2];
+      sentInput.oninput = () => { row[2] = sentInput.value; saveDraft(); };
+      card.appendChild(sentLabel); card.appendChild(sentInput);
+
+      const helperRow = document.createElement("div");
+      helperRow.className = "qe-mini-row";
+      const splitBtn = document.createElement("button");
+      splitBtn.type = "button"; splitBtn.className = "qe-mini-btn blue";
+      splitBtn.innerHTML = icon("split") + " Разбить предложение на слова";
+      splitBtn.onclick = () => { row[1] = splitSentenceToWords(row[2]); saveDraft(); rerenderCurrentTab(); };
+      const joinBtn = document.createElement("button");
+      joinBtn.type = "button"; joinBtn.className = "qe-mini-btn gray";
+      joinBtn.innerHTML = icon("join") + " Собрать предложение из слов";
+      joinBtn.onclick = () => { row[2] = words.join(" ").replace(/\s+([?!.])$/, "$1"); saveDraft(); rerenderCurrentTab(); };
+      helperRow.appendChild(splitBtn); helperRow.appendChild(joinBtn);
+      card.appendChild(helperRow);
+
+    } else if (type === "input") {
+      const pLabel = document.createElement("label");
+      pLabel.className = "qe-field-label"; pLabel.textContent = "Текст вопроса";
+      const pInput = document.createElement("input");
+      pInput.className = "qe-text-input"; pInput.type = "text"; pInput.value = row[1];
+      pInput.oninput = () => { row[1] = pInput.value; saveDraft(); };
+      const aLabel = document.createElement("label");
+      aLabel.className = "qe-field-label"; aLabel.textContent = "Правильный ответ";
+      const aInput = document.createElement("input");
+      aInput.className = "qe-text-input"; aInput.type = "text"; aInput.value = row[2];
+      aInput.oninput = () => { row[2] = aInput.value; saveDraft(); };
+      card.appendChild(pLabel); card.appendChild(pInput);
+      card.appendChild(aLabel); card.appendChild(aInput);
+
+    } else if (type === "card") {
+      const enLabel = document.createElement("label");
+      enLabel.className = "qe-field-label"; enLabel.textContent = "Английское слово";
+      const enInput = document.createElement("input");
+      enInput.className = "qe-text-input"; enInput.type = "text"; enInput.value = row[1];
+      enInput.oninput = () => { row[1] = enInput.value; saveDraft(); };
+      const ruLabel = document.createElement("label");
+      ruLabel.className = "qe-field-label"; ruLabel.textContent = "Русский перевод";
+      const ruInput = document.createElement("input");
+      ruInput.className = "qe-text-input"; ruInput.type = "text"; ruInput.value = row[2];
+      ruInput.oninput = () => { row[2] = ruInput.value; saveDraft(); };
+      card.appendChild(enLabel); card.appendChild(enInput);
+      card.appendChild(ruLabel); card.appendChild(ruInput);
+    }
+
+    body.appendChild(card);
+  });
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button"; addBtn.className = "qe-add-row-btn";
+  addBtn.textContent = "+ Добавить контрольный вопрос";
+  addBtn.onclick = () => { state.control.push(blankControlRow("mc")); saveDraft(); rerenderCurrentTab(); };
+  body.appendChild(addBtn);
+}
+
+/* ============================================================
+   10. ГЕНЕРАЦИЯ ФАЙЛА questions_<тема>.js И СКАЧИВАНИЕ
+============================================================ */
+function jsValue(v) {
+  if (Array.isArray(v)) return "[" + v.map(jsValue).join(", ") + "]";
+  if (typeof v === "number") return String(v);
+  return JSON.stringify(String(v));
+}
+
+function generateFileText() {
+  const lines = [];
+  lines.push("// ============================================================");
+  lines.push("//  ВОПРОСЫ: " + state.title);
+  lines.push("// ------------------------------------------------------------");
+  lines.push("//  Файл сформирован в редакторе вопросов Engliverse");
+  lines.push("//  (question-editor.html) — замените этим файлом старый");
+  lines.push("//  " + TOPICS[state.topicId].questionsFile + " рядом с index.html.");
+  lines.push("//  Формат строк — как в остальных questions_*.js, ничего в");
+  lines.push("//  path.html / print-test.html менять не нужно.");
+  lines.push("// ============================================================");
+  lines.push("");
+
+  function block(varName, rows) {
+    lines.push("var " + varName + " = [");
+    rows.forEach((row, i) => {
+      lines.push("  " + jsValue(row) + (i < rows.length - 1 ? "," : ""));
+    });
+    lines.push("];");
+    lines.push("");
+  }
+
+  block("mcData", state.mc);
+  block("buildData", state.build);
+  block("inputData", state.input);
+  if (state.hasCard) block("cardData", state.card);
+  block("controlData", state.control);
+
+  return lines.join("\n");
+}
+
+function downloadFile(filename, text) {
+  const blob = new Blob([text], { type: "text/javascript;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+document.getElementById("downloadBtn").addEventListener("click", () => {
+  if (!state) return;
+  downloadFile(TOPICS[state.topicId].questionsFile, generateFileText());
+});
+
+document.getElementById("copyBtn").addEventListener("click", async () => {
+  if (!state) return;
+  const text = generateFileText();
+  const btn = document.getElementById("copyBtn");
+  const original = btn.innerHTML;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.innerHTML = icon("check") + " Скопировано";
+  } catch (e) {
+    // Буфер обмена недоступен (например, без HTTPS) — предлагаем скачать вместо этого.
+    downloadFile(TOPICS[state.topicId].questionsFile, text);
+    btn.innerHTML = icon("download") + " Скачано вместо копирования";
+  }
+  setTimeout(() => { btn.innerHTML = original; }, 1800);
+});
+
+// ---------- ПЕРЕКЛЮЧАТЕЛЬ ТЁМНОЙ ТЕМЫ ----------
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+applyThemeToggleUI(themeToggleBtn);
+themeToggleBtn.addEventListener("click", () => {
+  setDarkEnabled(!isDarkEnabled());
+  applyThemeToggleUI(themeToggleBtn);
+});
+
+// Текстовых полей в редакторе создаётся много (вопросы, варианты,
+// переводы и т.д.) — вместо того чтобы точечно править каждое место
+// создания, один раз на весь документ отключаем автокоррекцию/автокапитализацию
+// телефона при фокусе на любом текстовом поле. Иначе телефон может
+// незаметно "поправить" или изменить регистр того, что ввёл учитель,
+// и в сохранённый файл с вопросами попадёт не то слово.
+document.addEventListener("focusin", function (e) {
+  const el = e.target;
+  if (el.tagName === "INPUT" && (el.type === "text" || !el.type) && !el.dataset.noAutocorrectSet) {
+    el.setAttribute("autocapitalize", "off");
+    el.setAttribute("autocorrect", "off");
+    el.setAttribute("spellcheck", "false");
+    el.dataset.noAutocorrectSet = "1";
+  }
+});
+</script>
+</body>
+</html>

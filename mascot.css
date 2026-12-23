@@ -1,0 +1,299 @@
+/* ============================================================
+   MASCOT.CSS — талисман приложения и праздничные анимации.
+   Подключается и в index.html, и в path.html.
+   ------------------------------------------------------------
+   Тут можно спокойно менять цвета/тайминги анимаций — логика
+   (когда именно их запускать) лежит в mascot.js и в path.html.
+============================================================ */
+
+/* ---------- ПЛАВАЮЩИЙ ТАЛИСМАН (кот) ---------- */
+.mascot-popup {
+  position: fixed;
+  top: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 3000;
+  pointer-events: none;
+  opacity: 0;
+}
+.mascot-popup.mascot-right {
+  right: 14px;
+  flex-direction: row-reverse;
+  transform: translateY(-50%) translateX(36px) scale(0.92);
+}
+.mascot-popup.mascot-left {
+  left: 14px;
+  flex-direction: row;
+  transform: translateY(-50%) translateX(-36px) scale(0.92);
+}
+.mascot-popup.show {
+  opacity: 1;
+  transition: opacity .3s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.mascot-popup.show.mascot-right { transform: translateY(-50%) translateX(0) scale(1); }
+.mascot-popup.show.mascot-left  { transform: translateY(-50%) translateX(0) scale(1); }
+.mascot-popup.hide {
+  opacity: 0;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.mascot-popup.hide.mascot-right { transform: translateY(-50%) translateX(18px) scale(0.95); }
+.mascot-popup.hide.mascot-left  { transform: translateY(-50%) translateX(-18px) scale(0.95); }
+
+/* Обёртка кота: тут и упругое появление, и тень на "земле". */
+.mascot-popup .mascot-cat {
+  position: relative;
+  display: block;
+  transform-origin: 50% 100%;
+  animation: mascot-hop-in .75s cubic-bezier(.3,.9,.4,1) .05s backwards;
+}
+.mascot-popup .mascot-img {
+  width: 116px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 5px rgba(0,0,0,.16));
+  transform-origin: 50% 100%;
+  /* "дышит": чуть сплющивается и покачивается, как живой */
+  animation: mascot-breathe 4.8s ease-in-out .8s infinite;
+}
+/* Радостный кот (поднятые лапы): сначала два прыжка, потом снова дышит */
+.mascot-popup .mascot-cat.happy .mascot-img {
+  animation:
+    mascot-cheer .85s ease-in-out .6s 2 backwards,
+    mascot-breathe 4.8s ease-in-out 2.4s infinite;
+}
+/* Тень под котом — сжимается, когда он подпрыгивает */
+.mascot-popup .mascot-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -5px;
+  width: 72%;
+  height: 11px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.2);
+  filter: blur(3px);
+  transform: translateX(-50%);
+  z-index: -1;
+  animation: mascot-shadow 4.8s ease-in-out .8s infinite;
+}
+.mascot-popup .mascot-cat.happy .mascot-shadow {
+  animation:
+    mascot-shadow-cheer .85s ease-in-out .6s 2 backwards,
+    mascot-shadow 4.8s ease-in-out 2.4s infinite;
+}
+
+/* Облачко: выскакивает с "пружинкой", хвостик смотрит на кота */
+.mascot-popup .mascot-bubble {
+  position: relative;
+  background: var(--white, #fff);
+  border: 2px solid var(--gray, #e5e5e5);
+  border-radius: 18px;
+  padding: 10px 16px;
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--text, #3c3c3c);
+  box-shadow: 0 4px 0 var(--gray, #e5e5e5);
+  max-width: 170px;
+  white-space: normal;
+  animation: mascot-bubble-pop .5s cubic-bezier(.34,1.56,.64,1) .3s backwards;
+}
+.mascot-popup.mascot-right .mascot-bubble { transform-origin: 100% 60%; }
+.mascot-popup.mascot-left  .mascot-bubble { transform-origin: 0% 60%; }
+.mascot-popup .mascot-bubble::before,
+.mascot-popup .mascot-bubble::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  border-style: solid;
+  border-color: transparent;
+  transform: translateY(-50%);
+}
+/* кот справа от облачка -> хвостик вправо */
+.mascot-popup.mascot-right .mascot-bubble::before { right: -13px; border-width: 9px 0 9px 13px; border-left-color: var(--gray, #e5e5e5); }
+.mascot-popup.mascot-right .mascot-bubble::after  { right: -9px;  border-width: 7px 0 7px 10px; border-left-color: var(--white, #fff); }
+/* кот слева от облачка -> хвостик влево */
+.mascot-popup.mascot-left .mascot-bubble::before { left: -13px; border-width: 9px 13px 9px 0; border-right-color: var(--gray, #e5e5e5); }
+.mascot-popup.mascot-left .mascot-bubble::after  { left: -9px;  border-width: 7px 10px 7px 0; border-right-color: var(--white, #fff); }
+
+/* Блёстки вокруг радостного кота */
+.mascot-spark {
+  position: absolute;
+  left: 50%;
+  top: 4%;
+  font-size: 15px;
+  line-height: 0;
+  pointer-events: none;
+  opacity: 0;
+  animation: mascot-spark 1.5s ease-out forwards;
+}
+.mascot-spark .ico { width: 1em; height: 1em; display: block; }
+
+@keyframes mascot-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-6px) rotate(-3deg); }
+}
+
+/* Один цикл = два вдоха: первый с наклоном влево, второй — вправо.
+   Поэтому длительность везде 4.8s (по 2.4s на вдох). */
+@keyframes mascot-breathe {
+  0%, 50%, 100% { transform: scale(1, 1) rotate(0deg); }
+  25%           { transform: scale(1.025, .965) rotate(-1.8deg); }
+  75%           { transform: scale(1.025, .965) rotate(1.8deg); }
+}
+@keyframes mascot-hop-in {
+  0%   { transform: translateY(34px) scale(.55, .55); opacity: 0; }
+  38%  { transform: translateY(-24px) scale(.94, 1.12); opacity: 1; }
+  58%  { transform: translateY(0) scale(1.14, .86); }
+  76%  { transform: translateY(-7px) scale(.97, 1.04); }
+  100% { transform: translateY(0) scale(1, 1); opacity: 1; }
+}
+@keyframes mascot-cheer {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+  14%      { transform: translateY(0) scale(1.1, .88) rotate(0deg); }
+  42%      { transform: translateY(-26px) scale(.94, 1.08) rotate(-7deg); }
+  62%      { transform: translateY(-26px) scale(.94, 1.08) rotate(7deg); }
+  84%      { transform: translateY(0) scale(1.1, .9) rotate(0deg); }
+  93%      { transform: translateY(0) scale(.98, 1.02) rotate(0deg); }
+}
+@keyframes mascot-oops {
+  0%   { transform: none; }
+  25%  { transform: translateY(4px) scale(1.05, .93) rotate(-5deg); }
+  55%  { transform: translateY(3px) scale(1.03, .96) rotate(4deg); }
+  100% { transform: translateY(3px) scale(1.02, .97) rotate(0deg); }
+}
+@keyframes mascot-shadow {
+  0%, 50%, 100% { transform: translateX(-50%) scale(1, 1); opacity: .9; }
+  25%, 75%      { transform: translateX(-50%) scale(.92, .9); opacity: .75; }
+}
+@keyframes mascot-shadow-cheer {
+  0%, 100% { transform: translateX(-50%) scale(1, 1);   opacity: .9; }
+  14%      { transform: translateX(-50%) scale(1.15, 1); opacity: 1; }
+  42%, 62% { transform: translateX(-50%) scale(.6, .7);  opacity: .45; }
+  84%      { transform: translateX(-50%) scale(1.15, 1); opacity: 1; }
+}
+@keyframes mascot-bubble-pop {
+  0%   { opacity: 0; transform: scale(.3) translateY(10px); }
+  60%  { opacity: 1; transform: scale(1.08) translateY(0); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes mascot-spark {
+  0%   { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0deg); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1.1) rotate(var(--sr)); }
+}
+
+/* Кот в карточках слов (path.html): радуется / расстраивается */
+.cat-says-img { transform-origin: 50% 100%; }
+.cat-says-img.cheer {
+  animation:
+    mascot-cheer .85s ease-in-out 2,
+    mascot-breathe 4.8s ease-in-out 1.7s infinite !important;
+}
+.cat-says-img.oops {
+  animation: mascot-oops .6s ease-out forwards !important;
+}
+
+@media (max-width: 380px) {
+  .mascot-popup .mascot-img { width: 80px; }
+  .mascot-popup .mascot-bubble { font-size: 13px; max-width: 130px; padding: 8px 12px; }
+}
+
+/* Если у человека включено "уменьшить движение" — кот просто появляется */
+@media (prefers-reduced-motion: reduce) {
+  .mascot-popup .mascot-cat,
+  .mascot-popup .mascot-img,
+  .mascot-popup .mascot-shadow,
+  .mascot-popup .mascot-bubble,
+  .cat-says-img.cheer,
+  .cat-says-img.oops { animation: none !important; }
+  .mascot-spark { display: none; }
+}
+
+/* ---------- КОНФЕТТИ ---------- */
+.confetti-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2500;
+  overflow: hidden;
+}
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0.9;
+  animation-name: confetti-fall;
+  animation-timing-function: ease-in;
+  animation-fill-mode: forwards;
+}
+@keyframes confetti-fall {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(340deg); opacity: 0; }
+}
+
+/* ---------- КОТО-КОНФЕТТИ (прыгают из углов экрана) ---------- */
+.cat-confetti-piece {
+  position: fixed;
+  height: auto;
+  pointer-events: none;
+  z-index: 2600;
+  transform: translate(-50%, -50%);
+  animation: cat-confetti-jump 1.1s cubic-bezier(.34,1.56,.64,1) forwards;
+  will-change: transform, opacity;
+}
+/* Звёздочки/искры/сердечки (spawnStarBurst) — те же прыжки, но это
+   иконка (SVG из icons.js), а не картинка: размер задаёт font-size,
+   цвет — color, оба выставляются в mascot.js. */
+.burst-piece {
+  display: block;
+  width: 1em;
+  height: 1em;
+  line-height: 0;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,.22));
+}
+.burst-piece .ico { width: 1em; height: 1em; display: block; stroke-width: 2.2; }
+@keyframes cat-confetti-jump {
+  0%   { transform: translate(-50%,-50%) translate(0, 0) rotate(0deg) scale(0.35); opacity: 0; }
+  14%  { opacity: 1; }
+  /* Середина пути — котик на пике прыжка: сдвинут на половину dx/dy
+     и дополнительно приподнят на --jump, отсюда и дугообразная
+     траектория вместо полёта по прямой. */
+  52%  { transform: translate(-50%,-50%) translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5 + var(--jump))) rotate(calc(var(--rot) * 0.55)) scale(1.2); opacity: 1; }
+  100% { transform: translate(-50%,-50%) translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(0.8); opacity: 0; }
+}
+
+/* ---------- ВСТРЯХИВАНИЕ ПРИ ОШИБКЕ ---------- */
+.shake-anim { animation: shake-anim-kf .4s ease; }
+@keyframes shake-anim-kf {
+  10%, 90%      { transform: translateX(-2px); }
+  20%, 80%      { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-8px); }
+  40%, 60%      { transform: translateX(8px); }
+}
+
+/* ---------- ПОЯВЛЕНИЕ ПЛИТОК / ВАРИАНТОВ ОТВЕТА ---------- */
+.pop-in { animation: pop-in-kf .25s ease; }
+@keyframes pop-in-kf {
+  0%   { transform: scale(0.7); opacity: 0; }
+  70%  { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* ---------- "ПРУЖИНКА" ПРИ ПРАВИЛЬНОМ ОТВЕТЕ ---------- */
+.correct-bounce { animation: correct-bounce-kf .45s ease; }
+@keyframes correct-bounce-kf {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.12); }
+  60%  { transform: scale(0.96); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- ПОЯВЛЕНИЕ МОДАЛЬНОГО ОКНА С "ОТСКОКОМ" ---------- */
+.modal-pop { animation: modal-pop-kf .4s cubic-bezier(.34,1.56,.64,1) both; }
+@keyframes modal-pop-kf {
+  0%   { transform: translateY(10px) scale(0.7); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}

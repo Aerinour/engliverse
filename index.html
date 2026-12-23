@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Engliverse — Темы</title>
+<script>
+  // Применяем сохранённую тему СРАЗУ, до отрисовки страницы — иначе
+  // при тёмной теме был бы короткий "мигок" светлой при каждой
+  // загрузке. Ключ localStorage общий для всех 4 страниц (см. mascot.js).
+  try {
+    if (localStorage.getItem("eq_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) {}
+</script>
+<!-- Иконка сайта: положите файл logo.png рядом с index.html -->
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script>
+  // Если logo.png не найден — показываем прежнюю иконку-эмодзи (попугай).
+  (function () {
+    var probe = new Image();
+    probe.onerror = function () {
+      var l = document.querySelector('link[rel="icon"]');
+      if (l) { l.type = "image/svg+xml"; l.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A6%9C%3C/text%3E%3C/svg%3E"; }
+    };
+    probe.src = "logo.png";
+  })();
+</script>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="mascot.css">
+<style>
+  :root{
+    --green:#58cc02; --green-dark:#46a302;
+    --blue:#1cb0f6; --blue-dark:#1899d6;
+    --yellow:#ffc800; --yellow-dark:#e6a900;
+    --red:#ff4b4b; --red-dark:#ea2b2b;
+    --purple:#ce82ff; --purple-dark:#a559d6;
+    --bg:#f7f7f7; --gray:#e5e5e5;
+    --gray-mid:#cfcfcf; --gray-dark:#afafaf;
+    --text:#3c3c3c; --text-light:#777; --white:#ffffff;
+    --ginger:#df8429; --ginger-dark:#c96f1f;
+    --dot-color:#e9e9e9;
+    /* Мягкие цветные подложки (выбрано/правильно/неправильно/бейджи) */
+    --tint-blue:#eaf7ff; --tint-blue-border:#bfe6ff;
+    --tint-green:#e6f9d9; --tint-green-soft:#f2fbe9;
+    --tint-red:#ffe4e4; --tint-red-soft:#fff1f0;
+    --tint-purple:#f6ebff; --tint-peach:#ffece9;
+  }
+
+  /* ---------- ТЁМНАЯ ТЕМА ----------
+     Переопределяем только "нейтральные" токены (фон/поверхности/текст/
+     рамки) и мягкие цветные подложки. Сами акцентные цвета
+     (green/blue/red/purple/yellow и их -dark варианты) не трогаем —
+     они и так хорошо видны на тёмном фоне и одновременно служат
+     цветом "тени" у 3D-кнопок, которая должна оставаться тёмной
+     независимо от темы. */
+  :root[data-theme="dark"]{
+    --bg:#131417; --white:#1e2025;
+    --gray:#33363d; --gray-mid:#45484f; --gray-dark:#6c7079;
+    --text:#eceef0; --text-light:#9ba0a8;
+    --dot-color:#2a2c31;
+    --tint-blue:#132a3a; --tint-blue-border:#1f4863;
+    --tint-green:#16301a; --tint-green-soft:#132a17;
+    --tint-red:#3a1c1c; --tint-red-soft:#331c1e;
+    --tint-purple:#2b2140; --tint-peach:#3a2620;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0; padding:0; height:100%;
+    background-color:var(--bg);
+    background-image:radial-gradient(circle at 1px 1px, var(--dot-color) 1.5px, transparent 0);
+    background-size:24px 24px;
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    -webkit-touch-callout:none;
+  }
+
+  /* ---------- TOP BAR ---------- */
+  .topbar{
+    position:sticky; top:0; z-index:200;
+    background:var(--white); border-bottom:2px solid var(--gray);
+    padding-top:env(safe-area-inset-top, 0px);
+  }
+  .topbar-inner{
+    max-width:640px; margin:0 auto; display:flex;
+    align-items:center; justify-content:space-between; padding:14px 16px;
+  }
+  .brand{
+    display:flex; align-items:center; gap:8px;
+    font-weight:800; font-size:20px; color:var(--ginger);
+    white-space:nowrap;
+  }
+  .brand-logo{ width:30px; height:30px; object-fit:contain; display:block; flex-shrink:0; }
+  .topbar-right{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .print-test-btn{
+    display:flex; align-items:center; gap:6px;
+    background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:14px;
+    padding:9px 13px; font-size:13px; font-weight:800; color:var(--text); text-decoration:none;
+    white-space:nowrap; font-family:inherit; cursor:pointer;
+    transition: transform .04s ease, border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .print-test-btn:active{ transform: translateY(2px); border-bottom-width:2px; }
+  .editor-btn{
+    display:flex; align-items:center; gap:6px;
+    background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:14px;
+    padding:9px 13px; font-size:13px; font-weight:800; color:var(--text); text-decoration:none;
+    white-space:nowrap; font-family:inherit; cursor:pointer;
+    transition: transform .04s ease, border-color .15s ease, background .15s ease, color .15s ease;
+  }
+  .editor-btn:active{ transform: translateY(2px); border-bottom-width:2px; }
+  .sound-toggle-btn{
+    flex-shrink:0;
+    width:44px; height:44px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray);
+    border-radius:14px; font-size:20px; font-family:inherit;
+    color:var(--text-light); cursor:pointer;
+    transition: transform .04s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .sound-toggle-btn:active{ transform: translateY(2px); border-bottom-width:2px; }
+  .sound-toggle-btn.active{ background: var(--blue); border-color: var(--blue-dark); color:#fff; }
+
+  /* ---------- МОБИЛЬНАЯ ШАПКА ----------
+     На узких экранах текстовые подписи кнопок "Тест"/"Вопросы" прячем —
+     остаются только иконки, чтобы шапка не переносилась на 2-3 строки
+     и не "прыгала" по высоте. Сама кнопка остаётся кликабельной и с
+     тем же aria-label/title, так что смысл не теряется. */
+  @media (max-width: 480px) {
+    .topbar-inner{ padding:12px 10px; }
+    .brand{ font-size:17px; gap:6px; }
+    .brand-logo{ width:24px; height:24px; }
+    .topbar-right{ gap:6px; }
+    .print-test-btn, .editor-btn{ padding:9px 10px; }
+    .btn-label{ display:none; }
+    .sound-toggle-btn, .projector-toggle-btn{ width:40px; height:40px; }
+  }
+
+  /* ---------- TOPICS SCREEN ---------- */
+  .topics-screen{ flex:1; max-width:640px; width:100%; margin:0 auto; padding:20px 16px 60px; }
+  .page-title { text-align: center; font-size: 24px; font-weight: 800; margin-bottom: 24px; color: var(--text); }
+
+  /* ---------- ПОИСК ПО ТЕМАМ ---------- */
+  .topics-search-input{
+    display:block; width:100%; padding:12px 14px; margin:0 0 20px;
+    border:2px solid var(--gray); border-radius:12px;
+    font-size:16px; font-family:inherit; color:var(--text); background:var(--white);
+  }
+  .topics-search-input:focus{ outline:none; border-color:var(--blue); }
+  .topics-search-empty{
+    display:none; text-align:center; color:var(--text-light); font-weight:700;
+    font-size:14px; padding:24px 12px;
+  }
+  body.projector-mode .topics-search-input{ font-size:20px; padding:16px 18px; }
+  body.projector-mode .topics-search-empty{ font-size:18px; }
+
+  /* ---------- ИЗБРАННОЕ ---------- */
+  .favorites-section{ margin-bottom: 22px; }
+  .favorites-title{ font-size:15px; font-weight:800; color:var(--text-light); margin:0 0 10px; }
+  .favorites-list{ display:flex; flex-direction:column; gap:8px; }
+  .favorite-row{
+    display:flex; align-items:center; gap:10px;
+    background:var(--white); border:2px solid var(--gray); border-radius:12px;
+    padding:10px 10px 10px 14px;
+  }
+  .favorite-row-title{ flex:1; font-weight:700; font-size:14px; color:var(--text); }
+  .favorite-row .goto-tasks-btn{ flex-shrink:0; width:auto; margin-top:0; padding:9px 14px; font-size:12px; }
+  .favorite-row .favorite-star{ position:static; }
+
+  /* Звёздочка внутри заголовка темы (summary) — добавляется через JS
+     для каждой .tense-details, править вручную не нужно. */
+  .tense-details > summary{ position:relative; padding-right:42px; }
+  .favorite-star{
+    position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    background:none; border:none; font-size:19px; line-height:1;
+    padding:8px; cursor:pointer; color:var(--gray-mid);
+    z-index:2; border-radius:8px;
+  }
+  .favorite-star:active{ transform:translateY(-50%) scale(0.9); }
+  .favorite-star.active{ color:var(--yellow-dark); }
+
+  /* ---------- ACCORDION STYLES (3 уровня вложенности) ---------- */
+  /* Уровень 1: раздел (Времена / Грамматика / Лексика) */
+  details { background: var(--white); border: 2px solid var(--gray); border-bottom: 4px solid var(--gray); border-radius: 16px; margin-bottom: 16px; transition: all 0.2s ease; }
+  details[open] { border-bottom: 2px solid var(--gray); }
+  summary { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; font-size: 18px; font-weight: 800; color: var(--text); cursor: pointer; list-style: none; user-select: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; width: 14px; height: 14px; flex-shrink: 0; background: var(--gray-dark); transition: transform 0.2s ease;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat; }
+  details[open] > summary::after { transform: rotate(180deg); }
+  .topic-content { padding: 0 16px 16px; }
+
+  /* Уровень 2: группа времён (Настоящие / Прошедшие / Будущие) */
+  .subtopic-details { border: 2px solid var(--blue); border-bottom: 4px solid var(--blue); margin-bottom: 12px; }
+  .subtopic-details > summary { color: var(--blue-dark); font-size: 16px; padding: 12px 16px; }
+
+  /* Уровень 3: конкретное время (Present Simple / Present Continuous / ...) */
+  .tense-details { border: 2px solid var(--purple); border-bottom: 4px solid var(--purple); margin-bottom: 12px; }
+  .tense-details > summary { color: var(--purple-dark); font-size: 15px; padding: 10px 14px; }
+
+  /* ---------- EXPLANATION BOX ---------- */
+  .explanation-box { background: var(--bg); border-radius: 12px; padding: 16px; font-size: 15px; line-height: 1.5; color: var(--text); border: 1px solid var(--gray); }
+  .explanation-box h3 { margin: 16px 0 8px; font-size: 18px; color: var(--text); }
+  .explanation-box p { margin: 0 0 12px 0; }
+  .explanation-box blockquote { background: var(--white); border-left: 4px solid var(--yellow); margin: 0 0 16px 0; padding: 12px 16px; border-radius: 0 8px 8px 0; box-shadow: 0 2px 0 var(--gray); }
+  .explanation-box ul { margin: 0 0 16px 0; padding-left: 20px; }
+  .explanation-box li { margin-bottom: 6px; }
+
+  .grammar-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; background: var(--white); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 0 var(--gray); }
+  .grammar-table th, .grammar-table td { border: 1px solid var(--gray); padding: 10px; text-align: left; font-size: 14px; }
+  .grammar-table th { background: var(--gray); color: var(--text); font-weight: 800; }
+
+  /* ---------- ТАБЛИЦА СЛОВ ЛЕКСИКИ (карточки слов) ----------
+     Подключается классом vocab-table у таблицы с колонками
+     «Слово / Перевод / Пример» (см. topics-config.js). Каждая строка
+     превращается в карточку: слово крупно, перевод цветной «таблеткой»,
+     пример — мелким курсивом. Те же стили есть в index.html и path.html. */
+  .grammar-table.vocab-table { display: block; background: none; box-shadow: none; border-radius: 0; overflow: visible; margin-bottom: 16px; }
+  .grammar-table.vocab-table thead { display: none; }
+  .grammar-table.vocab-table tbody { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  .grammar-table.vocab-table tr { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); grid-template-areas: "word trans" "ex ex"; align-items: center; column-gap: 12px; row-gap: 8px; background: var(--vocab-card-bg, var(--white)); border: 2px solid var(--gray); border-left: 5px solid var(--blue); border-bottom-width: 4px; border-radius: 14px; padding: 10px 14px 10px 12px; }
+  .grammar-table.vocab-table td { border: none; padding: 0; font-size: 14px; background: none; }
+  .grammar-table.vocab-table td:nth-child(1) { grid-area: word; font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+  .grammar-table.vocab-table td:nth-child(1) strong { color: var(--blue-dark); font-weight: 800; }
+  .grammar-table.vocab-table td:nth-child(2) { grid-area: trans; justify-self: end; text-align: right; font-weight: 700; color: var(--green-dark); background: var(--tint-green); padding: 4px 11px; border-radius: 999px; line-height: 1.25; }
+  .grammar-table.vocab-table td:nth-child(3) { grid-area: ex; color: var(--text-light); font-style: italic; line-height: 1.4; border-top: 1px dashed var(--gray-mid); padding-top: 8px; }
+  .grammar-table.vocab-table td:nth-child(3) strong { color: var(--text); font-style: normal; font-weight: 800; }
+  @media (max-width: 420px) {
+    .grammar-table.vocab-table tbody { grid-template-columns: 1fr; }
+  }
+  .tasks-placeholder { margin-top: 16px; text-align: center; color: var(--gray-dark); font-weight: 700; font-size: 14px; padding: 12px; border: 2px dashed var(--gray-mid); border-radius: 12px; }
+
+  /* ---------- ДОРОЖКА (Скрыта по умолчанию) ---------- */
+  .path-container { display: none; flex-direction: column; align-items: center; padding: 30px 0 10px 0; margin-top: 20px; position: relative; scroll-margin-top: 72px; }
+  .path-container.reveal { animation: path-reveal .35s ease-out both; }
+  @keyframes path-reveal {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .path-container.reveal { animation: none; }
+  }
+  #pathNodes { position: relative; }
+  .path-decor { --decor-scale: 1; position: absolute; pointer-events: none; opacity: 0.5; z-index: 0; animation: path-decor-float 4s ease-in-out infinite; transform: scale(var(--decor-scale)); }
+  @keyframes path-decor-float {
+    0%, 100% { transform: scale(var(--decor-scale)) translateY(0) rotate(0deg); }
+    50%      { transform: scale(var(--decor-scale)) translateY(-12px) rotate(-6deg); }
+  }
+  body.projector-mode .path-decor { --decor-scale: 1.7; }
+  .path-node {
+    --offset-x: 0px;
+    --press-y: 0px;
+    width: 68px; height: 68px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 800; color: var(--white); cursor: pointer; transition: transform 0.1s, box-shadow 0.1s;
+    user-select: none; margin: 12px 0; position: relative;
+    transform: translate(var(--offset-x), var(--press-y));
+  }
+  /* Раньше здесь стоял transform: translateY(...) !important, который ПОЛНОСТЬЮ
+     стирал горизонтальный сдвиг зигзага (ниже) — из-за этого кружок при нажатии
+     дёргался вбок, и клик на телефоне часто не долетал до перехода на задания.
+     Теперь меняется только переменная --press-y, а --offset-x сохраняется. */
+  .path-node:active:not(.locked) { --press-y: 6px; box-shadow: 0 0 0 transparent !important; }
+
+  /* Статусы узлов */
+  .path-node.completed { background-color: var(--yellow); box-shadow: 0 6px 0 var(--yellow-dark); }
+  .path-node.active { background-color: var(--green); box-shadow: 0 6px 0 var(--green-dark); animation: pulse-ring 2s infinite; z-index: 10; }
+  .path-node.locked { background-color: var(--gray); box-shadow: 0 6px 0 var(--gray-mid); color: var(--gray-dark); cursor: default; }
+
+  /* Босс-уровни (каждый 10-й) */
+  .path-node.boss { width: 80px; height: 80px; font-size: 32px; border-radius: 20px; }
+  .path-node.boss.completed { background-color: var(--yellow); box-shadow: 0 8px 0 var(--yellow-dark); }
+  .path-node.boss.active { background-color: var(--purple); box-shadow: 0 8px 0 var(--purple-dark); animation: pulse-boss 2s infinite; }
+  .path-node.boss.locked { background-color: var(--gray); box-shadow: 0 8px 0 var(--gray-mid); }
+  .path-node.boss:active:not(.locked) { --press-y: 8px; }
+
+  /* Анимация пульсации активного узла */
+  @keyframes pulse-ring {
+    0% { box-shadow: 0 6px 0 var(--green-dark), 0 0 0 0 rgba(88,204,2,0.6); }
+    70% { box-shadow: 0 6px 0 var(--green-dark), 0 0 0 20px rgba(88,204,2,0); }
+    100% { box-shadow: 0 6px 0 var(--green-dark), 0 0 0 0 rgba(88,204,2,0); }
+  }
+  @keyframes pulse-boss {
+    0% { box-shadow: 0 8px 0 var(--purple-dark), 0 0 0 0 rgba(206,130,255,0.6); }
+    70% { box-shadow: 0 8px 0 var(--purple-dark), 0 0 0 25px rgba(206,130,255,0); }
+    100% { box-shadow: 0 8px 0 var(--purple-dark), 0 0 0 0 rgba(206,130,255,0); }
+  }
+
+  /* Изгиб дорожки (Синусоида) */
+  .path-node:nth-child(8n+1) { --offset-x: 0px; }
+  .path-node:nth-child(8n+2) { --offset-x: -40px; }
+  .path-node:nth-child(8n+3) { --offset-x: -65px; }
+  .path-node:nth-child(8n+4) { --offset-x: -40px; }
+  .path-node:nth-child(8n+5) { --offset-x: 0px; }
+  .path-node:nth-child(8n+6) { --offset-x: 40px; }
+  .path-node:nth-child(8n+7) { --offset-x: 65px; }
+  .path-node:nth-child(8n+8) { --offset-x: 40px; }
+
+  .node-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 20px; }
+  .node-emoji { display: inline-flex; }
+  .path-node.completed .node-label, .path-node.active .node-label { color: #fff; }
+  .path-node.locked .node-label { color: var(--gray-dark); }
+  .boss .node-label { font-size: 26px; }
+
+  /* ---------- КНОПКИ ---------- */
+  .btn-3d { display: block; width: 100%; padding: 16px 20px; font-size: 16px; font-weight: 800; text-transform: uppercase; text-align: center; text-decoration: none; border-radius: 16px; cursor: pointer; transition: transform 0.1s, box-shadow 0.1s; border: none; user-select: none; margin-top: 24px; font-family: inherit;}
+  .btn-green { background-color: var(--green); color: var(--white); box-shadow: 0 4px 0 var(--green-dark); }
+  .btn-green:active { transform: translateY(4px); box-shadow: 0 0 0 var(--green-dark); }
+  .btn-blue { background-color: var(--blue); color: var(--white); box-shadow: 0 4px 0 var(--blue-dark); }
+  .btn-blue:active { transform: translateY(4px); box-shadow: 0 0 0 var(--blue-dark); }
+  .group-tasks-btn { margin-bottom: 20px; }
+
+  /* ---------- РЕЖИМ ДЛЯ ПРОЕКТОРА (крупный текст) ---------- */
+  .projector-toggle-btn {
+    flex-shrink: 0;
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--white); border: 2px solid var(--gray); border-bottom: 4px solid var(--gray);
+    border-radius: 14px; font-size: 20px; font-family: inherit;
+    color: var(--text-light); cursor: pointer;
+    transition: transform .04s ease, background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .projector-toggle-btn:active { transform: translateY(2px); border-bottom-width: 2px; }
+  .projector-toggle-btn.active { background: var(--blue); border-color: var(--blue-dark); color: #fff; }
+
+  /* Когда включён режим для проектора — увеличиваем ключевые тексты,
+     чтобы было видно с задних парт при показе через проектор. */
+  body.projector-mode .page-title { font-size: 36px; }
+  body.projector-mode .brand { font-size: 26px; }
+  body.projector-mode summary { font-size: 24px; padding: 20px 24px; }
+  body.projector-mode .subtopic-details > summary { font-size: 21px; }
+  body.projector-mode .tense-details > summary { font-size: 19px; }
+  body.projector-mode .explanation-box { font-size: 20px; line-height: 1.65; padding: 22px; }
+  body.projector-mode .explanation-box h3 { font-size: 24px; }
+  body.projector-mode .grammar-table th, body.projector-mode .grammar-table td { font-size: 18px; padding: 14px; }
+  body.projector-mode .tasks-placeholder { font-size: 18px; padding: 20px; }
+  body.projector-mode .btn-3d { font-size: 20px; padding: 20px 26px; }
+  body.projector-mode #pathTitle { font-size: 28px; }
+  body.projector-mode .path-node { width: 86px; height: 86px; }
+  body.projector-mode .path-node.boss { width: 100px; height: 100px; }
+  body.projector-mode .node-label { font-size: 28px; }
+  body.projector-mode .boss .node-label { font-size: 36px; }
+  /* Рамка с темами шире на 70% от обычных 640px, чтобы занимать больше
+     места на проекторе/экране в классе. */
+  body.projector-mode .topics-screen { max-width: calc(640px * 1.7); }
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#58cc02">
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand"><img src="logo.png" alt="" class="brand-logo"><span>Engliverse</span></div>
+      <div class="topbar-right">
+        <button id="installBtn" class="sound-toggle-btn" type="button" style="display:none" title="Установить приложение" aria-label="Установить приложение"><i data-icon="install"></i></button>
+        <button id="soundToggleBtn" class="sound-toggle-btn" type="button" title="Выключить звук" aria-label="Выключить звук"><i data-icon="volume"></i></button>
+        <button id="themeToggleBtn" class="sound-toggle-btn" type="button" title="Включить тёмную тему" aria-label="Включить тёмную тему"><i data-icon="moon"></i></button>
+        <button id="projectorToggleBtn" class="projector-toggle-btn" type="button" title="Крупный текст для проектора" aria-label="Крупный текст для проектора"><i data-icon="monitor"></i></button>
+        <a href="print-test.html" class="print-test-btn" title="Собрать тест для печати" aria-label="Собрать тест для печати"><i data-icon="printer"></i><span class="btn-label"> Тест</span></a>
+        <a href="question-editor.html" class="editor-btn" title="Редактор вопросов" aria-label="Редактор вопросов"><i data-icon="edit"></i><span class="btn-label"> Вопросы</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="topics-screen">
+    <h1 class="page-title">Выбери тему</h1>
+
+    <input type="search" id="topicsSearchInput" class="topics-search-input" placeholder="Поиск темы..." autocomplete="off">
+    <div class="topics-search-empty" id="topicsSearchEmpty">Ничего не найдено. Попробуйте другой запрос.</div>
+
+    <!-- "Избранное" — темы, отмеченные звёздочкой в их заголовке.
+         Секция сама скрывается, если избранных тем ещё нет.
+         Заполняется через JS (см. renderFavorites) — ничего вручную
+         редактировать тут не нужно. -->
+    <section class="favorites-section" id="favoritesSection" style="display:none;">
+      <h2 class="favorites-title"><i data-icon="star" data-fill></i> Избранное</h2>
+      <div class="favorites-list" id="favoritesList"></div>
+    </section>
+
+    <!--
+      ================================================================
+      КАК ДОБАВИТЬ НОВУЮ ТЕМУ (например Past Simple или Modal Verbs)
+      ================================================================
+      1) Откройте topics-config.js — там подробная инструкция и
+         примеры. Там же теперь хранится ВЕСЬ текст теории
+         (объяснение грамматики) для каждой темы.
+
+      2) Создайте файл questions_<id>.js по образцу
+         questions_present_simple.js (или questions_present_continuous.js
+         для короткого стартового набора) и заполните его вопросами.
+
+      3) Скопируйте один из блоков <details class="tense-details"> ниже
+         (например, блок Present Continuous) — это просто "рамка" без
+         текста, вставьте в нужный раздел (Настоящие/Прошедшие/Будущие
+         времена и т.д.), поменяйте заголовок и id темы:
+
+           <div class="explanation-box" data-theory-topic="ваш-id"></div>
+           <button class="btn-3d btn-green goto-tasks-btn"
+                   data-topic="ваш-id">Перейти к заданиям</button>
+
+      Текст теории подставится автоматически из topics-config.js.
+      Больше НИЧЕГО в HTML/JS менять не нужно — дорожка уровней,
+      контрольные работы (каждый 10-й уровень), звук и сохранение
+      прогресса подключатся автоматически.
+      ================================================================
+    -->
+
+    <!-- РАЗДЕЛ 1: ВРЕМЕНА -->
+    <details open>
+      <summary>Времена</summary>
+      <div class="topic-content">
+
+        <!-- Группа: Настоящие времена -->
+        <details class="subtopic-details" open>
+          <summary>Настоящие времена</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="present-tenses">Перейти к заданиям по настоящим временам</button>
+
+            <!-- Тема: Present Simple. Текст теории — в topics-config.js,
+                 в TOPICS["present-simple"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Present Simple</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="present-simple"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="present-simple">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Present Continuous. Текст теории — в topics-config.js,
+                 в TOPICS["present-continuous"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Present Continuous</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="present-continuous"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="present-continuous">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Present Perfect. Текст теории — в topics-config.js,
+                 в TOPICS["present-perfect"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Present Perfect</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="present-perfect"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="present-perfect">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Present Perfect Continuous. Текст теории — в topics-config.js,
+                 в TOPICS["present-perfect-continuous"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Present Perfect Continuous</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="present-perfect-continuous"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="present-perfect-continuous">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Прошедшие времена -->
+        <details class="subtopic-details">
+          <summary>Прошедшие времена</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="past-tenses">Перейти к заданиям по прошедшим временам</button>
+
+            <!-- Тема: Past Simple. Текст теории — в topics-config.js,
+                 в TOPICS["past-simple"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Past Simple</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="past-simple"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="past-simple">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Past Continuous. Текст теории — в topics-config.js,
+                 в TOPICS["past-continuous"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Past Continuous</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="past-continuous"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="past-continuous">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Past Perfect. Текст теории — в topics-config.js,
+                 в TOPICS["past-perfect"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Past Perfect</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="past-perfect"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="past-perfect">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Past Perfect Continuous. Текст теории — в topics-config.js,
+                 в TOPICS["past-perfect-continuous"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Past Perfect Continuous</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="past-perfect-continuous"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="past-perfect-continuous">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Будущие времена -->
+        <details class="subtopic-details">
+          <summary>Будущие времена</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="future-tenses">Перейти к заданиям по будущим временам</button>
+
+            <!-- Тема: Future Simple. Текст теории — в topics-config.js,
+                 в TOPICS["future-simple"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Future Simple</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="future-simple"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="future-simple">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Future Continuous. Текст теории — в topics-config.js,
+                 в TOPICS["future-continuous"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Future Continuous</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="future-continuous"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="future-continuous">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Future Perfect. Текст теории — в topics-config.js,
+                 в TOPICS["future-perfect"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Future Perfect</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="future-perfect"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="future-perfect">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Future Perfect Continuous. Текст теории — в topics-config.js,
+                 в TOPICS["future-perfect-continuous"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Future Perfect Continuous</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="future-perfect-continuous"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="future-perfect-continuous">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+      </div>
+    </details>
+
+    <!-- РАЗДЕЛ 2: ГРАММАТИКА -->
+    <details>
+      <summary>Грамматика</summary>
+      <div class="topic-content">
+
+        <!-- Группа: Модальные глаголы -->
+        <details class="subtopic-details">
+          <summary>Модальные глаголы</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="modal-verbs">Перейти к заданиям по модальным глаголам</button>
+
+            <!-- Тема: Can / Could. Текст теории — в topics-config.js,
+                 в TOPICS["can-could"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Can / Could</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="can-could"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="can-could">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Must / Have to. Текст теории — в topics-config.js,
+                 в TOPICS["must-have-to"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Must / Have to</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="must-have-to"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="must-have-to">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Should / Ought to. Текст теории — в topics-config.js,
+                 в TOPICS["should-ought-to"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Should / Ought to</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="should-ought-to"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="should-ought-to">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Артикли и существительные -->
+        <details class="subtopic-details">
+          <summary>Артикли и существительные</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="articles-nouns">Перейти к заданиям по артиклям и существительным</button>
+
+            <!-- Тема: Articles. Текст теории — в topics-config.js,
+                 в TOPICS["articles"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Articles (a / an / the)</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="articles"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="articles">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Countable & Uncountable Nouns. Текст теории — в
+                 topics-config.js, в TOPICS["countable-uncountable"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Countable & Uncountable Nouns</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="countable-uncountable"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="countable-uncountable">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Сравнение прилагательных -->
+        <details class="subtopic-details">
+          <summary>Сравнение прилагательных</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="adjectives-comparison">Перейти к заданиям по сравнению прилагательных</button>
+
+            <!-- Тема: Comparative Adjectives. Текст теории — в topics-config.js,
+                 в TOPICS["comparative-adjectives"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Comparative Adjectives</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="comparative-adjectives"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="comparative-adjectives">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Superlative Adjectives. Текст теории — в topics-config.js,
+                 в TOPICS["superlative-adjectives"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Superlative Adjectives</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="superlative-adjectives"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="superlative-adjectives">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Условные предложения -->
+        <details class="subtopic-details">
+          <summary>Условные предложения</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="conditionals">Перейти к заданиям по условным предложениям</button>
+
+            <!-- Тема: Zero Conditional. Текст теории — в topics-config.js,
+                 в TOPICS["zero-conditional"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Zero Conditional</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="zero-conditional"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="zero-conditional">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: First Conditional. Текст теории — в topics-config.js,
+                 в TOPICS["first-conditional"].theoryHtml -->
+            <details class="tense-details">
+              <summary>First Conditional</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="first-conditional"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="first-conditional">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!--
+          Чтобы добавить ещё одну группу грамматики (например,
+          "Страдательный залог" или "Косвенная речь") —
+          скопируйте один из блоков <details class="subtopic-details">
+          выше целиком и следуйте инструкции в начале topics-config.js.
+        -->
+
+        <!-- Группа: Базовая грамматика -->
+        <details class="subtopic-details">
+          <summary>Базовая грамматика</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="basic-grammar">Перейти к заданиям по базовой грамматике</button>
+
+            <!-- Тема: There is / There are. Текст теории — в topics-config.js,
+                 в TOPICS["there-is-are"].theoryHtml -->
+            <details class="tense-details">
+              <summary>There is / There are</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="there-is-are"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="there-is-are">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Possessive Adjectives. Текст теории — в topics-config.js,
+                 в TOPICS["possessive-adjectives"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Possessive Adjectives</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="possessive-adjectives"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="possessive-adjectives">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Предлоги места и указательные местоимения -->
+        <details class="subtopic-details">
+          <summary>Предлоги места и указательные местоимения</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="basic-grammar-2">Перейти к заданиям по предлогам и указательным местоимениям</button>
+
+            <!-- Тема: Prepositions of Place. Текст теории — в topics-config.js,
+                 в TOPICS["prepositions-place"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Prepositions of Place</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="prepositions-place"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="prepositions-place">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: This/That/These/Those. Текст теории — в topics-config.js,
+                 в TOPICS["demonstratives"].theoryHtml -->
+            <details class="tense-details">
+              <summary>This / That / These / Those</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="demonstratives"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="demonstratives">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+      </div>
+    </details>
+
+    <!-- РАЗДЕЛ 3: ЛЕКСИКА -->
+    <details>
+      <summary>Лексика</summary>
+      <div class="topic-content">
+
+        <!-- Группа: Бытовая лексика -->
+        <details class="subtopic-details">
+          <summary>Бытовая лексика</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="everyday-vocab">Перейти к заданиям по бытовой лексике</button>
+
+            <!-- Тема: Food & Drinks. Текст теории — в topics-config.js,
+                 в TOPICS["food-drinks"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Food & Drinks</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="food-drinks"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="food-drinks">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Animals. Текст теории — в topics-config.js,
+                 в TOPICS["animals"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Animals</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="animals"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="animals">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Семья и одежда -->
+        <details class="subtopic-details">
+          <summary>Семья и одежда</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="family-clothes">Перейти к заданиям по семье и одежде</button>
+
+            <!-- Тема: Family. Текст теории — в topics-config.js,
+                 в TOPICS["family"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Family</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="family"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="family">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Clothes. Текст теории — в topics-config.js,
+                 в TOPICS["clothes"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Clothes</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="clothes"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="clothes">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!--
+          Чтобы добавить ещё одну группу лексики (например,
+          "Профессии", "Погода", "Транспорт") — скопируйте блок
+          <details class="subtopic-details"> выше целиком и
+          следуйте инструкции в начале topics-config.js.
+        -->
+
+        <!-- Группа: Цвета, числа и части тела -->
+        <details class="subtopic-details">
+          <summary>Цвета, числа и части тела</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="more-vocab">Перейти к заданиям по цветам, числам и частям тела</button>
+
+            <!-- Тема: Colours. Текст теории — в topics-config.js,
+                 в TOPICS["colours"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Colours</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="colours"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="colours">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Numbers. Текст теории — в topics-config.js,
+                 в TOPICS["numbers"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Numbers</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="numbers"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="numbers">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Body Parts. Текст теории — в topics-config.js,
+                 в TOPICS["body-parts"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Body Parts</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="body-parts"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="body-parts">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Погода, школа и календарь -->
+        <details class="subtopic-details">
+          <summary>Погода, школа и календарь</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="more-vocab-2">Перейти к заданиям по погоде, школе и календарю</button>
+
+            <!-- Тема: Weather. Текст теории — в topics-config.js,
+                 в TOPICS["weather"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Weather</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="weather"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="weather">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: School. Текст теории — в topics-config.js,
+                 в TOPICS["school"].theoryHtml -->
+            <details class="tense-details">
+              <summary>School</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="school"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="school">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Days, Months & Seasons. Текст теории — в topics-config.js,
+                 в TOPICS["calendar"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Days, Months & Seasons</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="calendar"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="calendar">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Дом, работа и город -->
+        <details class="subtopic-details">
+          <summary>Дом, работа и город</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="more-vocab-3">Перейти к заданиям по дому, работе и городу</button>
+
+            <!-- Тема: House & Furniture. Текст теории — в topics-config.js,
+                 в TOPICS["house-furniture"].theoryHtml -->
+            <details class="tense-details">
+              <summary>House & Furniture</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="house-furniture"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="house-furniture">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Jobs & Professions. Текст теории — в topics-config.js,
+                 в TOPICS["jobs"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Jobs & Professions</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="jobs"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="jobs">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: City & Places. Текст теории — в topics-config.js,
+                 в TOPICS["city-places"].theoryHtml -->
+            <details class="tense-details">
+              <summary>City & Places</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="city-places"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="city-places">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Здоровье и чувства -->
+        <details class="subtopic-details">
+          <summary>Здоровье и чувства</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="more-vocab-4">Перейти к заданиям по здоровью и чувствам</button>
+
+            <!-- Тема: Body & Health. Текст теории — в topics-config.js,
+                 в TOPICS["body-health"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Body & Health</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="body-health"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="body-health">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Feelings & Emotions. Текст теории — в topics-config.js,
+                 в TOPICS["feelings"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Feelings & Emotions</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="feelings"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="feelings">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- Группа: Путешествия и сезоны -->
+        <details class="subtopic-details">
+          <summary>Путешествия и сезоны</summary>
+          <div class="topic-content">
+
+            <button class="btn-3d btn-blue group-tasks-btn goto-tasks-btn" data-topic="more-vocab-5">Перейти к заданиям по путешествиям и сезонам</button>
+
+            <!-- Тема: Travel & Transport. Текст теории — в topics-config.js,
+                 в TOPICS["travel-transport"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Travel & Transport</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="travel-transport"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="travel-transport">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+            <!-- Тема: Weather & Seasons. Текст теории — в topics-config.js,
+                 в TOPICS["weather-seasons"].theoryHtml -->
+            <details class="tense-details">
+              <summary>Weather & Seasons</summary>
+              <div class="topic-content">
+
+                <div class="explanation-box" data-theory-topic="weather-seasons"></div>
+
+                <button class="btn-3d btn-green goto-tasks-btn" data-topic="weather-seasons">Перейти к заданиям</button>
+
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+      </div>
+    </details>
+
+    <!-- ДОРОЖКА УРОВНЕЙ ВНЕ РАМОК АККОРДЕОНОВ -->
+    <div class="path-container" id="pathContainer">
+      <h2 id="pathTitle" style="color: var(--text); font-weight: 800; margin-bottom: 20px;">Твой путь</h2>
+      <div id="pathNodes"></div>
+    </div>
+
+  </main>
+</div>
+
+<script src="topics-config.js"></script>
+<script src="icons.js"></script>
+<script src="scroll-top.js"></script>
+<script src="mascot.js"></script>
+<script>
+  // ---------- ПОДСТАНОВКА ТЕОРИИ ИЗ topics-config.js ----------
+  // Ищем все пустые "рамки" вида
+  // <div class="explanation-box" data-theory-topic="present-simple"></div>
+  // и заполняем их текстом из TOPICS[id].theoryHtml.
+  document.querySelectorAll('[data-theory-topic]').forEach(box => {
+    const id = box.dataset.theoryTopic;
+    const meta = TOPICS[id];
+    if (meta && meta.theoryHtml) {
+      box.innerHTML = meta.theoryHtml;
+    } else {
+      box.innerHTML = '<p style="color:var(--gray-dark);font-weight:700;">' +
+        'Теория для темы "' + id + '" ещё не добавлена в topics-config.js (поле theoryHtml).</p>';
+    }
+  });
+</script>
+<script>
+  // ---------- ПЕРЕКЛЮЧАТЕЛЬ ЗВУКА ----------
+  // Сама настройка (localStorage-ключ SOUND_KEY) и функции
+  // isSoundEnabled/setSoundEnabled/applySoundToggleUI живут в
+  // mascot.js — общие для index.html и path.html. Здесь просто
+  // навешиваем кнопку и применяем текущее состояние при загрузке.
+  const soundToggleBtn = document.getElementById('soundToggleBtn');
+  applySoundToggleUI(soundToggleBtn);
+  soundToggleBtn.addEventListener('click', () => {
+    setSoundEnabled(!isSoundEnabled());
+    applySoundToggleUI(soundToggleBtn);
+  });
+
+  // ---------- ПЕРЕКЛЮЧАТЕЛЬ ТЁМНОЙ ТЕМЫ ----------
+  // Настройка и функции — тоже общие, из mascot.js (тот же
+  // localStorage-ключ на всех 4 страницах).
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  applyThemeToggleUI(themeToggleBtn);
+  themeToggleBtn.addEventListener('click', () => {
+    setDarkEnabled(!isDarkEnabled());
+    applyThemeToggleUI(themeToggleBtn);
+  });
+</script>
+<script>
+  // ---------- ПОИСК ПО ТЕМАМ ----------
+  // Фильтрует уже существующую разметку аккордеона (details/summary)
+  // по названию темы — ничего не перестраивает и не подключает
+  // topics-config.js, поэтому работает даже для тем, для которых
+  // ещё не написана теория. Три уровня вложенности:
+  //   раздел (Времена/Грамматика/Лексика)
+  //     └ subtopic-details (Настоящие времена, Модальные глаголы...)
+  //         └ tense-details (Present Simple, Can/Could...) — листья
+  // Совпадение по листу ИЛИ по названию его группы (subtopic-details) —
+  // так по запросу "прошедшие" находятся все прошедшие времена сразу.
+  (function setupTopicsSearch() {
+    const input = document.getElementById('topicsSearchInput');
+    const emptyMsg = document.getElementById('topicsSearchEmpty');
+    const sections = Array.from(document.querySelectorAll('main.topics-screen > details'));
+    const subGroups = Array.from(document.querySelectorAll('details.subtopic-details'));
+    const leaves = Array.from(document.querySelectorAll('details.tense-details'));
+
+    // Запоминаем изначальное состояние (открыт/закрыт), чтобы
+    // вернуть его, когда поле поиска очищается.
+    [...sections, ...subGroups, ...leaves].forEach(d => {
+      d.dataset.defaultOpen = d.hasAttribute('open') ? '1' : '0';
+    });
+
+    function norm(s) {
+      return (s || '').toLowerCase().trim();
+    }
+    function summaryText(details) {
+      const s = details.querySelector(':scope > summary');
+      return s ? norm(s.textContent) : '';
+    }
+
+    function resetAll() {
+      [...sections, ...subGroups, ...leaves].forEach(d => {
+        d.style.display = '';
+        d.open = d.dataset.defaultOpen === '1';
+      });
+      emptyMsg.style.display = 'none';
+    }
+
+    function applySearch(query) {
+      const q = norm(query);
+      if (!q) { resetAll(); return; }
+
+      let anySectionVisible = false;
+
+      sections.forEach(section => {
+        let anySubVisible = false;
+
+        section.querySelectorAll(':scope > .topic-content > .subtopic-details').forEach(sub => {
+          const subMatches = summaryText(sub).includes(q);
+          let anyLeafVisible = false;
+
+          sub.querySelectorAll(':scope > .topic-content > .tense-details').forEach(leaf => {
+            const visible = subMatches || summaryText(leaf).includes(q);
+            leaf.style.display = visible ? '' : 'none';
+            leaf.open = visible;
+            if (visible) anyLeafVisible = true;
+          });
+
+          sub.style.display = anyLeafVisible ? '' : 'none';
+          sub.open = anyLeafVisible;
+          if (anyLeafVisible) anySubVisible = true;
+        });
+
+        section.style.display = anySubVisible ? '' : 'none';
+        section.open = anySubVisible;
+        if (anySubVisible) anySectionVisible = true;
+      });
+
+      emptyMsg.style.display = anySectionVisible ? 'none' : 'block';
+    }
+
+    input.addEventListener('input', e => applySearch(e.target.value));
+  })();
+</script>
+<script>
+  // ---------- ИЗБРАННЫЕ ТЕМЫ ----------
+  // Список ID тем хранится в localStorage как JSON-массив. Рядом с
+  // каждым заголовком темы (.tense-details > summary) добавляется
+  // звёздочка; отмеченные темы дублируются отдельным блоком вверху
+  // страницы, чтобы не искать их каждый раз в аккордеоне.
+  (function setupFavorites() {
+    const FAVORITES_KEY = 'eq_favorites';
+
+    function getFavorites() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]');
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    }
+    function saveFavorites(list) {
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(list));
+    }
+    function isFavorite(topicId) {
+      return getFavorites().includes(topicId);
+    }
+    function toggleFavorite(topicId) {
+      const list = getFavorites();
+      const idx = list.indexOf(topicId);
+      if (idx === -1) list.push(topicId); else list.splice(idx, 1);
+      saveFavorites(list);
+    }
+
+    // Собираем { topicId: title } по всем темам-листьям аккордеона.
+    const topicTitles = {};
+    const leaves = Array.from(document.querySelectorAll('details.tense-details'));
+    leaves.forEach(details => {
+      const btn = details.querySelector('.goto-tasks-btn[data-topic]');
+      const summary = details.querySelector('summary');
+      if (!btn || !summary) return;
+      const topicId = btn.dataset.topic;
+      topicTitles[topicId] = summary.textContent.trim();
+
+      // Звёздочка — добавляется один раз в конец заголовка.
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'favorite-star';
+      star.dataset.topic = topicId;
+      star.setAttribute('aria-label', 'Добавить в избранное');
+      summary.appendChild(star);
+      star.addEventListener('click', function (e) {
+        // Звёздочка лежит внутри <summary> — без этого клик по ней
+        // ещё и раскрыл/свернул бы саму тему.
+        e.preventDefault();
+        e.stopPropagation();
+        toggleFavorite(topicId);
+        refreshStars();
+        renderFavorites();
+      });
+    });
+
+    function refreshStars() {
+      const favs = getFavorites();
+      document.querySelectorAll('.favorite-star').forEach(star => {
+        const active = favs.includes(star.dataset.topic);
+        star.innerHTML = icon('star', active ? 'ico-fill' : '');
+        star.classList.toggle('active', active);
+        star.title = active ? 'Убрать из избранного' : 'Добавить в избранное';
+        star.setAttribute('aria-label', star.title);
+      });
+    }
+
+    function renderFavorites() {
+      const favs = getFavorites().filter(id => topicTitles[id]); // отбрасываем ID тем, которых больше нет
+      const section = document.getElementById('favoritesSection');
+      const list = document.getElementById('favoritesList');
+      if (favs.length === 0) {
+        section.style.display = 'none';
+        list.innerHTML = '';
+        return;
+      }
+      list.innerHTML = favs.map(id =>
+        '<div class="favorite-row">' +
+          '<span class="favorite-row-title">' + topicTitles[id] + '</span>' +
+          '<button type="button" class="favorite-star active" data-topic="' + id + '" title="Убрать из избранного" aria-label="Убрать из избранного">' + icon('star', 'ico-fill') + '</button>' +
+          '<button class="btn-3d btn-green goto-tasks-btn" data-topic="' + id + '">Перейти к заданиям</button>' +
+        '</div>'
+      ).join('');
+      // Звёздочки внутри блока "Избранное" — тоже кликабельны, просто
+      // сразу убирают тему из списка.
+      list.querySelectorAll('.favorite-star').forEach(star => {
+        star.addEventListener('click', function () {
+          toggleFavorite(star.dataset.topic);
+          refreshStars();
+          renderFavorites();
+        });
+      });
+      section.style.display = '';
+    }
+
+    refreshStars();
+    renderFavorites();
+  })();
+</script>
+<script>
+  // ---------- РЕЖИМ ДЛЯ ПРОЕКТОРА ----------
+  const PROJECTOR_KEY = 'eq_projectorMode';
+  const projectorBtn = document.getElementById('projectorToggleBtn');
+
+  function applyProjectorMode(isOn) {
+    document.body.classList.toggle('projector-mode', isOn);
+    projectorBtn.classList.toggle('active', isOn);
+    const label = isOn ? 'Обычный размер текста' : 'Крупный текст для проектора';
+    projectorBtn.title = label;
+    projectorBtn.setAttribute('aria-label', label);
+  }
+
+  let projectorOn = localStorage.getItem(PROJECTOR_KEY) === 'true';
+  applyProjectorMode(projectorOn);
+
+  projectorBtn.addEventListener('click', () => {
+    projectorOn = !projectorOn;
+    localStorage.setItem(PROJECTOR_KEY, projectorOn ? 'true' : 'false');
+    applyProjectorMode(projectorOn);
+  });
+</script>
+<script>
+  // Активная тема, для которой сейчас показана дорожка
+  let activeTopic = null;
+
+  const pathContainer = document.getElementById('pathContainer');
+  const pathNodes = document.getElementById('pathNodes');
+  const pathTitle = document.getElementById('pathTitle');
+
+  // Ключ в localStorage для хранения текущего уровня по каждой теме отдельно
+  function levelKey(topicId) {
+    return 'eq_currentLevel_' + topicId;
+  }
+
+  function launchLevel(topicId, level) {
+    sessionStorage.setItem('eq_topic', topicId);
+    sessionStorage.setItem('eq_targetLevel', level);
+    window.location.href = 'path.html';
+  }
+
+  function renderPath(topicId) {
+    const currentLevel = parseInt(localStorage.getItem(levelKey(topicId))) || 1;
+    pathNodes.innerHTML = '';
+
+    // Летающие декоративные объекты — просто для красоты, не кликабельны.
+    // Кладём их в pathContainer (а не в узкий pathNodes), слева и справа
+    // от самой дорожки, чтобы она осталась ровно по центру, как раньше.
+    pathContainer.querySelectorAll('.path-decor').forEach(el => el.remove());
+    const DECOR = ['star', 'cloud', 'star', 'sparkles', 'cloud', 'sparkles'];
+    DECOR.forEach((emoji, d) => {
+      const decor = document.createElement('div');
+      decor.className = 'path-decor';
+      decor.innerHTML = icon(emoji, emoji === 'cloud' ? '' : 'ico-fill');
+      decor.style.color = emoji === 'cloud' ? 'var(--blue)' : 'var(--yellow)';
+      const onLeft = d % 2 === 0;
+      const sideOffset = (2 + Math.random() * 12) + '%'; // 2%–14% от края
+      if (onLeft) decor.style.left = sideOffset;
+      else decor.style.right = sideOffset;
+      decor.style.top = (8 + d * (90 / DECOR.length) + Math.random() * 6) + '%';
+      decor.style.fontSize = (18 + Math.random() * 10) + 'px';
+      decor.style.animationDelay = (Math.random() * 3) + 's';
+      decor.style.animationDuration = (3 + Math.random() * 2) + 's';
+      pathContainer.appendChild(decor);
+    });
+
+    // Показываем только последние 2 пройденных уровня (не всю историю
+    // с самого начала), чтобы дорожка не разрасталась и не засоряла
+    // страницу по мере прохождения курса.
+    const startLevel = Math.max(1, currentLevel - 2);
+    const maxNodesToRender = Math.max(10, currentLevel + 8);
+
+    for (let i = startLevel; i <= maxNodesToRender; i++) {
+      const isBoss = (i % 10 === 0);
+      const node = document.createElement('div');
+      node.className = 'path-node';
+      if (isBoss) node.classList.add('boss');
+
+      let nodeIcon = '';
+      if (i < currentLevel) {
+        node.classList.add('completed');
+        nodeIcon = icon('star', 'ico-fill');
+      } else if (i === currentLevel) {
+        node.classList.add('active');
+        nodeIcon = icon(isBoss ? 'swords' : 'play', isBoss ? '' : 'ico-fill');
+      } else {
+        node.classList.add('locked');
+        nodeIcon = icon(isBoss ? 'trophy' : 'lock');
+      }
+
+      node.innerHTML = `<span class="node-label"><span class="node-emoji">${nodeIcon}</span></span>`;
+
+      node.onclick = () => {
+        if (i <= currentLevel) launchLevel(topicId, i);
+      };
+
+      pathNodes.appendChild(node);
+    }
+  }
+
+  // Открыть/обновить дорожку для конкретной темы
+  function openTopicPath(topicId) {
+    const meta = TOPICS[topicId];
+    if (!meta) {
+      alert('Тема "' + topicId + '" не найдена в topics-config.js. Проверьте data-topic и запись в TOPICS.');
+      return;
+    }
+    activeTopic = topicId;
+    pathTitle.textContent = 'Твой путь: ' + meta.title;
+    pathContainer.style.display = 'flex';
+    // Небольшая анимация появления — перезапускаем её каждый раз
+    // (сброс и повторное добавление класса через reflow), чтобы
+    // дорожка красиво "выезжала" при каждом открытии темы, а не
+    // только один раз.
+    pathContainer.classList.remove('reveal');
+    void pathContainer.offsetWidth;
+    pathContainer.classList.add('reveal');
+    renderPath(topicId);
+
+    // Два requestAnimationFrame подряд гарантируют, что браузер уже
+    // отрисовал pathContainer с финальной высотой (раньше был setTimeout
+    // на фиксированные 100мс — на телефонах этого иногда не хватало, и
+    // скролл срабатывал до того, как разметка устаканится). Отступ под
+    // прилипающую шапку задан через scroll-margin-top у #pathContainer.
+    // Важно: скролл вызывается ОДИН раз и без повторов — второй,
+    // отложенный вызов раньше иногда срабатывал как раз в момент, когда
+    // человек уже тянется тапнуть на уровень, и либо "съедал" тап, либо
+    // сдвигал экран прямо под пальцем.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        pathContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  }
+
+  // Один общий обработчик на все кнопки .goto-tasks-btn — новые темы
+  // подключаются к дорожке автоматически, без правки JS.
+  document.addEventListener('click', function (e) {
+    const btn = e.target.closest('.goto-tasks-btn');
+    if (!btn) return;
+    openTopicPath(btn.dataset.topic);
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    // Если пользователь только что закончил уровень — сразу показываем
+    // дорожку той темы, в которой он проходил задания, и подсвечиваем
+    // только что пройденный уровень (сам талисман и конфетти уже
+    // показывались на странице заданий — тут просто закрепляем эффект).
+    if (sessionStorage.getItem('eq_justFinished') === 'true') {
+      const topicId = sessionStorage.getItem('eq_justFinishedTopic') || Object.keys(TOPICS)[0];
+      sessionStorage.removeItem('eq_justFinished');
+      sessionStorage.removeItem('eq_justFinishedTopic');
+      openTopicPath(topicId);
+      setTimeout(() => {
+        const completedNodes = pathNodes.querySelectorAll('.path-node.completed');
+        const lastCompleted = completedNodes[completedNodes.length - 1];
+        if (lastCompleted) bounceElement(lastCompleted.querySelector('.node-emoji'));
+      }, 350);
+    } else {
+      // Обычное открытие страницы (не после урока) — иногда персонаж
+      // просто заглядывает поздороваться.
+      setTimeout(() => {
+        maybeShowMascot('greeting', 0.3, 3000);
+      }, 1200);
+    }
+  });
+</script>
+</body>
+</html>

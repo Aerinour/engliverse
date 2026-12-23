@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Тест для печати — Engliverse</title>
+<script>
+  try {
+    if (localStorage.getItem("eq_theme") === "dark") {
+      document.documentElement.setAttribute("data-theme", "dark");
+    }
+  } catch (e) {}
+</script>
+<!-- Иконка сайта: положите файл logo.png рядом с index.html -->
+<link rel="icon" type="image/png" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<script>
+  // Если logo.png не найден — показываем прежнюю иконку-эмодзи.
+  (function () {
+    var probe = new Image();
+    probe.onerror = function () {
+      var l = document.querySelector('link[rel="icon"]');
+      if (l) { l.type = "image/svg+xml"; l.href = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%96%A8%EF%B8%8F%3C/text%3E%3C/svg%3E"; }
+    };
+    probe.src = "logo.png";
+  })();
+</script>
+<link rel="stylesheet" href="fonts.css">
+<style>
+  /* ============================================================
+     PRINT-TEST.HTML — конструктор теста для печати (для учителя).
+     ------------------------------------------------------------
+     Цветовая палитра, шрифт и стиль карточек/кнопок намеренно
+     повторяют index.html и path.html — это отдельный экран того
+     же приложения, а не отдельный продукт, поэтому визуальная
+     согласованность важнее новизны.
+  ============================================================ */
+  :root{
+    --green:#58cc02; --green-dark:#46a302;
+    --blue:#1cb0f6; --blue-dark:#1899d6;
+    --yellow:#ffc800; --yellow-dark:#e6a900;
+    --red:#ff4b4b; --red-dark:#ea2b2b;
+    --purple:#ce82ff; --purple-dark:#a559d6;
+    --bg:#f7f7f7; --gray:#e5e5e5;
+    --gray-mid:#cfcfcf; --gray-dark:#afafaf;
+    --text:#3c3c3c; --text-light:#777; --white:#ffffff;
+    --dot-color:#e9e9e9;
+    --tint-blue:#eaf7ff; --tint-blue-border:#bfe6ff;
+    --tint-green:#e6f9d9; --tint-green-soft:#f2fbe9;
+    --tint-red:#ffe4e4; --tint-red-soft:#fff1f0;
+    --tint-purple:#f6ebff; --tint-peach:#ffece9;
+  }
+  :root[data-theme="dark"]{
+    --bg:#131417; --white:#1e2025;
+    --gray:#33363d; --gray-mid:#45484f; --gray-dark:#6c7079;
+    --text:#eceef0; --text-light:#9ba0a8;
+    --dot-color:#2a2c31;
+    --tint-blue:#132a3a; --tint-blue-border:#1f4863;
+    --tint-green:#16301a; --tint-green-soft:#132a17;
+    --tint-red:#3a1c1c; --tint-red-soft:#331c1e;
+    --tint-purple:#2b2140; --tint-peach:#3a2620;
+  }
+  *{ box-sizing: border-box; }
+  html, body{
+    margin:0; padding:0; min-height:100%;
+    background-color: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, var(--dot-color) 1.5px, transparent 0);
+    background-size: 24px 24px;
+    color: var(--text);
+    /* Шрифт (Comfortaa) задаётся в fonts.css — там же его можно сменить. */
+    -webkit-tap-highlight-color: transparent;
+    /* Без overflow / overscroll-behavior на html+body: они ломали
+       прокрутку колёсиком мыши на ПК (body становился отдельным
+       скролл-контейнером). Горизонтальный скролл гасим через clip. */
+  }
+  body{ overflow-x: clip; }
+
+  /* ---------- ШАПКА ---------- */
+  .topbar{ position: sticky; top:0; z-index:200; background:var(--white); border-bottom:2px solid var(--gray); padding-top:env(safe-area-inset-top, 0px); }
+  /* flex-wrap:wrap — на узких экранах тут три элемента (ссылка назад,
+     заголовок, ссылка на редактор), без переноса они вылезали за
+     край экрана. Ниже 480px заголовок дополнительно прячем, чтобы
+     шапка оставалась в одну строку, как в question-editor.html. */
+  .topbar-inner{ max-width:820px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:14px 16px; flex-wrap:wrap; }
+  .back-link{ display:flex; align-items:center; gap:6px; font-weight:800; font-size:14px; color:var(--text); text-decoration:none; padding:8px 10px; border-radius:10px; }
+  .back-link:active{ background:var(--bg); }
+  .topbar-title{ font-weight:800; font-size:17px; color:var(--purple-dark); }
+  .theme-toggle-btn{ flex-shrink:0; width:36px; height:36px; display:flex; align-items:center; justify-content:center; background:var(--white); border:2px solid var(--gray); border-radius:11px; font-size:16px; cursor:pointer; }
+  .theme-toggle-btn:active{ transform: translateY(1px); }
+
+  /* ---------- LAYOUT ---------- */
+  .builder{ max-width:820px; margin:0 auto; padding:22px 16px 130px; }
+  .page-title{ font-size:22px; font-weight:800; margin:0 0 6px; }
+  .page-subtitle{ font-size:14px; color:var(--text-light); margin:0 0 22px; line-height:1.5; }
+
+  .section-card{ background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:16px; padding:18px; margin-bottom:18px; }
+  .section-title{ font-weight:800; font-size:16px; margin:0 0 14px; }
+
+  /* ---------- ВЫБОР ТЕМЫ ---------- */
+  .topic-search{ width:100%; padding:12px 14px; border:2px solid var(--gray); border-radius:12px; font-size:15px; font-family:inherit; margin-bottom:12px; }
+  .topic-search:focus{ outline:none; border-color:var(--blue); }
+  .topic-list{ display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; padding-right:2px; }
+  .topic-pill{ text-align:left; background:var(--white); border:2px solid var(--gray); border-bottom:4px solid var(--gray); border-radius:12px; padding:11px 14px; font-weight:700; font-size:14px; font-family:inherit; color:var(--text); cursor:pointer; transition: transform .04s ease, border-color .15s ease, background .15s ease, color .15s ease; }
+  .topic-pill:active{ transform: translateY(2px); border-bottom-width:2px; }
+  .topic-pill.active{ border-color:var(--blue); background:var(--tint-blue); color:var(--blue-dark); }
+  .mixed-badge{ font-size:11px; font-weight:800; color:var(--purple-dark); background:var(--tint-purple); border-radius:6px; padding:2px 6px; margin-left:6px; }
+  .topic-empty{ padding:14px; color:var(--text-light); font-weight:700; font-size:14px; }
+
+  /* ---------- СПИСКИ ЗАДАНИЙ ПО ТИПАМ ---------- */
+  .topic-block-heading{ font-weight:800; font-size:15px; margin:18px 0 8px; color:var(--purple-dark); }
+  .topic-block-heading:first-child{ margin-top:0; }
+  .qtype-block{ margin-bottom:20px; }
+  .qtype-block h4{ font-size:13px; font-weight:800; color:var(--text-light); margin:0 0 8px; }
+  .select-all-row{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:13px; margin-bottom:6px; cursor:pointer; }
+  .select-all-row input{ width:16px; height:16px; }
+  .qitem{ display:flex; align-items:flex-start; gap:10px; padding:9px 4px; border-bottom:1px solid var(--gray); font-size:14px; cursor:pointer; }
+  .qitem:last-child{ border-bottom:none; }
+  .qitem input[type=checkbox]{ margin-top:3px; flex-shrink:0; width:18px; height:18px; }
+  .qitem .qtext{ flex:1; line-height:1.45; }
+  .qitem .qopts{ color:var(--text-light); font-size:13px; }
+  .badge-control{ font-size:10px; font-weight:800; color:var(--purple-dark); background:var(--tint-purple); border-radius:6px; padding:1px 5px; margin-left:4px; }
+
+  .mini-btn{ display:inline-block; border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:13px; color:#fff; cursor:pointer; font-family:inherit; transition: transform .04s ease; }
+  .mini-btn:active{ transform: translateY(1px); }
+  .mini-btn-blue{ background: var(--blue); }
+  .mini-btn-purple{ background: var(--purple); }
+  .mini-btn-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:8px; }
+  .card-direction-row{ font-size:13px; margin-bottom:8px; color:var(--text-light); }
+  .card-direction-row select{ font-family:inherit; padding:5px 8px; border-radius:8px; border:2px solid var(--gray); margin-left:6px; }
+
+  /* ---------- НАСТРОЙКИ ТЕСТА ---------- */
+  .field-row{ margin-bottom:14px; }
+  .field-row label{ display:block; font-weight:700; font-size:14px; margin-bottom:6px; }
+  .field-row input[type=text]{ width:100%; padding:11px 12px; border:2px solid var(--gray); border-radius:10px; font-size:16px; font-family:inherit; }
+  .field-row input[type=text]:focus{ outline:none; border-color:var(--blue); }
+  .field-row select{ width:100%; padding:11px 12px; border:2px solid var(--gray); border-radius:10px; font-size:16px; font-family:inherit; background:var(--white); color:var(--text); }
+  .field-row select:focus{ outline:none; border-color:var(--blue); }
+  .checkbox-row{ display:flex; align-items:center; gap:8px; font-weight:700; font-size:14px; margin-bottom:10px; cursor:pointer; }
+  .checkbox-row input{ width:17px; height:17px; }
+  .settings-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  @media (max-width:520px){ .settings-grid{ grid-template-columns:1fr; } }
+  .hint-text{ font-size:12px; color:var(--text-light); margin:2px 0 0; line-height:1.5; }
+
+  /* ---------- Блок «Как это работает» ---------- */
+  .print-help{ margin-top:14px; background:var(--tint-blue); border:2px solid var(--tint-blue-border); border-radius:16px; padding:6px 16px 8px; }
+  .print-help-title{ display:flex; align-items:center; gap:8px; padding:10px 0 6px; font-size:15px; font-weight:800; color:var(--blue-dark); }
+  .print-help-title .ico{ font-size:20px; }
+  .print-help-item{ display:flex; align-items:flex-start; gap:12px; padding:12px 0; border-top:2px dashed var(--tint-blue-border); }
+  .print-help-icon{ flex:0 0 38px; width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:20px; color:#fff; }
+  .print-help-icon .ico{ stroke-width:2.4; }
+  .ph-blue{ background:var(--blue); box-shadow:0 3px 0 var(--blue-dark); }
+  .ph-green{ background:var(--green); box-shadow:0 3px 0 var(--green-dark); }
+  .ph-purple{ background:var(--purple); box-shadow:0 3px 0 var(--purple-dark); }
+  .ph-yellow{ background:var(--yellow); box-shadow:0 3px 0 var(--yellow-dark); }
+  .print-help-item h4{ margin:0 0 3px; font-size:14px; font-weight:800; color:var(--text); }
+  .print-help-item p{ margin:0 0 6px; font-size:13px; line-height:1.55; color:var(--text-light); }
+  .print-help-item p:last-child{ margin-bottom:0; }
+
+  /* ---------- ПРЕДПРОСМОТР / ПЕЧАТНАЯ ОБЛАСТЬ ---------- */
+  /* Область предпросмотра теста имитирует бумажный лист — она должна
+     ВСЕГДА оставаться светлой, даже если включена тёмная тема для
+     остального интерфейса редактора (иначе предпросмотр перестанет
+     соответствовать тому, что реально уйдёт на печать). Поэтому здесь
+     локально возвращаем все переменные темы к их светлым значениям. */
+  .print-area{
+    --bg:#f7f7f7; --white:#ffffff; --gray:#e5e5e5;
+    --gray-mid:#cfcfcf; --gray-dark:#afafaf;
+    --text:#3c3c3c; --text-light:#777;
+    --tint-blue:#eaf7ff; --tint-blue-border:#bfe6ff;
+    --tint-green:#e6f9d9; --tint-green-soft:#f2fbe9;
+    --tint-red:#ffe4e4; --tint-red-soft:#fff1f0;
+    --tint-purple:#f6ebff; --tint-peach:#ffece9;
+    background:var(--white); border-radius:16px; padding:26px 24px;
+  }
+  .print-header h1{ font-size:21px; margin:0 0 12px; text-align:center; }
+  .print-meta-line{ display:flex; flex-wrap:wrap; gap:20px; font-size:14px; margin:0 0 20px; border-bottom:1px solid #000; padding-bottom:12px; }
+  .blank-line{ display:inline-block; border-bottom:1px solid #000; min-width:150px; }
+  .print-questions{ padding-left:22px; margin:0; }
+  .print-questions > li{ margin-bottom:18px; font-size:15px; line-height:1.55; }
+  .print-questions .remove-item-btn{ border:none; background:none; color:var(--red-dark); font-weight:800; cursor:pointer; font-size:13px; margin-left:8px; vertical-align:middle; }
+  .match-table{ width:100%; border-collapse:collapse; margin-top:8px; }
+  .match-table td{ vertical-align:top; padding:3px 10px 3px 0; font-size:14px; width:50%; }
+  .answer-key{ margin-top:44px; padding-top:24px; border-top:2px dashed var(--gray-mid); }
+  .answer-key h2{ font-size:17px; margin:0 0 12px; }
+  .answer-key ol{ padding-left:20px; margin:0; }
+  .answer-key li{ margin-bottom:8px; font-size:14px; line-height:1.5; }
+  /* Ключи по вариантам ("Разные варианты"): блоки в несколько колонок */
+  .answer-key-variants{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px 28px; }
+  @media (max-width: 480px){ .answer-key-variants{ grid-template-columns:1fr; } }
+  .answer-key-variant{ break-inside:avoid; page-break-inside:avoid; min-width:0; }
+  .answer-key-variant h3{ font-size:14px; margin:0 0 8px; color:var(--purple-dark); }
+  .empty-draft-msg{ text-align:center; color:var(--text-light); font-weight:700; padding:36px 14px; }
+
+  /* Плотность текста — уменьшает шрифт и отступы, чтобы влезало
+     больше заданий на странице (независимо от размера листа). */
+  .print-area.density-compact{ font-size:13.5px; }
+  .print-area.density-compact .print-header h1{ font-size:19px; }
+  .print-area.density-compact .print-meta-line{ margin-bottom:15px; padding-bottom:10px; }
+  .print-area.density-compact .print-questions > li{ margin-bottom:12px; line-height:1.4; }
+  .print-area.density-compact .answer-key{ margin-top:30px; padding-top:18px; }
+
+  .print-area.density-tight{ font-size:12px; }
+  .print-area.density-tight .print-header h1{ font-size:17px; }
+  .print-area.density-tight .print-meta-line{ margin-bottom:11px; padding-bottom:8px; gap:14px; }
+  .print-area.density-tight .print-questions > li{ margin-bottom:7px; line-height:1.3; }
+  .print-area.density-tight .match-table td{ padding:2px 8px 2px 0; }
+  .print-area.density-tight .answer-key{ margin-top:20px; padding-top:12px; }
+  .print-area.density-tight .answer-key li{ margin-bottom:5px; }
+
+  /* Несколько копий на одном листе — весь тест (шапка + задания)
+     печатается N раз в сетке, каждая копия в своей пунктирной
+     рамке — режется по этим линиям после печати. Ключ с ответами
+     не дублируется — он один, в конце. */
+  .copies-grid{ display:grid; gap:14px; }
+  .copy-block{ border:2px dashed var(--gray-dark); border-radius:8px; padding:14px; min-width:0; }
+
+  /* ---------- НИЖНЯЯ ПАНЕЛЬ ---------- */
+  .sticky-footer{ position:fixed; left:0; right:0; bottom:0; background:var(--white); border-top:2px solid var(--gray); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); z-index:150; }
+  .sticky-footer-inner{ max-width:820px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:14px; }
+  .draft-count{ font-weight:800; font-size:14px; }
+  .clear-draft-link{ background:none; border:none; color:var(--text-light); font-size:12px; font-weight:700; text-decoration:underline; cursor:pointer; padding:0; font-family:inherit; margin-top:2px; }
+  .print-btn{ flex-shrink:0; border:none; border-radius:14px; padding:14px 22px; font-size:15px; font-weight:800; color:#fff; background:var(--green); box-shadow:0 4px 0 var(--green-dark); cursor:pointer; font-family:inherit; text-transform:uppercase; }
+  .print-btn:active{ transform: translateY(4px); box-shadow:0 0 0 var(--green-dark); }
+  .footer-left{ display:flex; flex-direction:column; }
+
+  @media (max-width: 420px){
+    .topbar-title{ display:none; }
+  }
+
+  /* ---------- ПЕЧАТЬ ---------- */
+  @media print{
+    .no-print{ display:none !important; }
+    html, body{ background:none !important; }
+    .builder{ max-width:100%; padding:0; margin:0; }
+    .section-card{ border:none; padding:0; margin:0; }
+    .print-area{ padding:0; }
+    .answer-key{ page-break-before: always; border-top:none; margin-top:0; padding-top:0; }
+  }
+</style>
+<style id="pageSizeStyle"></style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#58cc02">
+<script src="pwa.js" defer></script>
+</head>
+<body>
+<div id="app">
+
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <a href="index.html" class="back-link"><i data-icon="arrow-left"></i> Темы</a>
+      <span class="topbar-title"><i data-icon="printer"></i> Тест для печати</span>
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Включить тёмную тему" aria-label="Включить тёмную тему" style="margin-left:auto;"><i data-icon="moon"></i></button>
+      <a href="question-editor.html" class="back-link"><i data-icon="edit"></i> Редактор вопросов</a>
+    </div>
+  </header>
+
+  <main class="builder">
+    <h1 class="page-title no-print">Конструктор теста для печати</h1>
+    <p class="page-subtitle no-print">Выберите тему, отметьте нужные предложения и задания, добавьте их в тест. Когда всё готово, нажмите «Печать».</p>
+
+    <section class="section-card no-print">
+      <div class="section-title">1. Выберите тему</div>
+      <input type="text" id="topicSearch" class="topic-search" placeholder="Поиск темы...">
+      <div class="topic-list" id="topicList"></div>
+    </section>
+
+    <section class="section-card no-print" id="itemsSection" style="display:none;">
+      <div class="section-title" id="itemsSectionTitle">2. Выберите задания</div>
+      <div id="itemsContainer"></div>
+    </section>
+
+    <section class="section-card no-print">
+      <div class="section-title">3. Настройки теста</div>
+      <div class="field-row">
+        <label for="testTitleInput">Заголовок теста</label>
+        <input type="text" id="testTitleInput" value="Проверочная работа" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+      </div>
+      <label class="checkbox-row"><input type="checkbox" id="showMetaLine" checked> Строка «Имя / Класс / Дата» вверху бланка</label>
+      <label class="checkbox-row"><input type="checkbox" id="includeAnswerKey" checked> Добавить ключ с ответами на отдельной странице</label>
+
+      <div class="settings-grid">
+        <div class="field-row">
+          <label for="paperSizeSelect">Размер листа</label>
+          <select id="paperSizeSelect">
+            <option value="a4">A4 (обычный)</option>
+            <option value="a3">A3 (в 2 раза больше)</option>
+            <option value="letter">Letter</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="orientationSelect">Ориентация листа</label>
+          <select id="orientationSelect">
+            <option value="portrait">Вертикально (портрет)</option>
+            <option value="landscape">Горизонтально (альбом)</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="densitySelect">Плотность текста</label>
+          <select id="densitySelect">
+            <option value="normal">Обычная</option>
+            <option value="compact">Компактная</option>
+            <option value="tight">Очень компактная</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label for="copiesSelect">Копий на одном листе</label>
+          <select id="copiesSelect">
+            <option value="1">1 (на весь лист)</option>
+            <option value="2">2 (рядом)</option>
+            <option value="3">3 (в ряд)</option>
+            <option value="4">4 (сеткой 2×2)</option>
+            <option value="6">6 (сеткой 3×2)</option>
+          </select>
+        </div>
+      </div>
+      <label class="checkbox-row" id="variantsModeRow" style="display:none;">
+        <input type="checkbox" id="variantsMode">
+        Разные варианты вместо копий (задания в каждом варианте идут в разном порядке)
+      </label>
+      <div id="reshuffleRow" style="display:none; margin-bottom:10px;">
+        <button type="button" class="mini-btn mini-btn-purple" id="reshuffleVariantsBtn"><i data-icon="shuffle"></i> Перемешать варианты заново</button>
+      </div>
+      <div class="print-help">
+        <div class="print-help-title"><i data-icon="info"></i> Как это работает</div>
+
+        <div class="print-help-item">
+          <span class="print-help-icon ph-blue"><i data-icon="printer"></i></span>
+          <div>
+            <h4>Размер и ориентация листа</h4>
+            <p>Выбранные размер и ориентация передаются браузеру. Итог зависит от того, что вы подтвердите в диалоге печати и что заряжено в принтер.</p>
+          </div>
+        </div>
+
+        <div class="print-help-item">
+          <span class="print-help-icon ph-green"><i data-icon="scissors"></i></span>
+          <div>
+            <h4>Несколько копий на листе</h4>
+            <p>Каждая копия печатается в своей пунктирной рамке — после печати разрежьте лист по линиям. Чем больше копий, тем меньше места на каждую: для 4 и особенно 6 копий выберите компактную плотность и короткий тест.</p>
+          </div>
+        </div>
+
+        <div class="print-help-item">
+          <span class="print-help-icon ph-purple"><i data-icon="shuffle"></i></span>
+          <div>
+            <h4>Разные варианты</h4>
+            <p>В каждой копии те же задания, но в разном порядке: Вариант 1 — в том порядке, как вы их собрали, остальные перемешаны так, чтобы у соседей на одном номере были разные задания. Списать сложнее.</p>
+            <p>Порядок запоминается, пока вы не измените набор заданий или число копий. Кнопка «Перемешать варианты заново» составит новые порядки.</p>
+          </div>
+        </div>
+
+        <div class="print-help-item">
+          <span class="print-help-icon ph-yellow"><i data-icon="key"></i></span>
+          <div>
+            <h4>Ключ с ответами</h4>
+            <p>При нескольких копиях ключ один — в конце. В режиме вариантов у каждого варианта свой ключ, в том же порядке, что и в бланке.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-card" id="previewSection">
+      <div class="section-title no-print">Предпросмотр (это и есть то, что распечатается)</div>
+      <div class="print-area" id="printArea"></div>
+    </section>
+  </main>
+
+  <div class="sticky-footer no-print">
+    <div class="sticky-footer-inner">
+      <div class="footer-left">
+        <div class="draft-count" id="draftCount">Выбрано заданий: 0</div>
+        <button type="button" class="clear-draft-link" id="clearDraftBtn">Очистить всё</button>
+      </div>
+      <button type="button" class="print-btn" id="printBtn"><i data-icon="printer"></i> Печать</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="topics-config.js"></script>
+<script src="icons.js"></script>
+<script src="scroll-top.js"></script>
+<script src="mascot.js"></script>
+<script>
+"use strict";
+
+/* ============================================================
+   СОСТОЯНИЕ И ХРАНЕНИЕ
+   ------------------------------------------------------------
+   Черновик теста (testDraft) и настройки (заголовок теста,
+   показывать ли строку "Имя/Класс/Дата", нужен ли ключ с
+   ответами) сохраняются в localStorage, чтобы учитель не терял
+   работу при случайной перезагрузке страницы.
+============================================================ */
+const STATE_KEY = "eq_printTestState";
+const MATCH_LETTERS = "АБВГДЕЖЗИКЛМНОПРСТУФХЦЧШЩЭЮЯ";
+const PAPER_SIZE_MAP = { a4: "A4", a3: "A3", letter: "letter" };
+const DENSITY_MARGIN_MM = { normal: 15, compact: 12, tight: 9 };
+// Как раскладывать N копий одного теста на листе (столбцы × строки).
+const COPIES_GRID = {
+  1: { cols: 1, rows: 1 },
+  2: { cols: 2, rows: 1 },
+  3: { cols: 3, rows: 1 },
+  4: { cols: 2, rows: 2 },
+  6: { cols: 3, rows: 2 }
+};
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STATE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch (e) { return null; }
+}
+
+const savedState = loadState();
+let testDraft = (savedState && Array.isArray(savedState.draft)) ? savedState.draft : [];
+let draftIdCounter = testDraft.reduce((m, i) => Math.max(m, i.id || 0), 0) + 1;
+let currentTopicId = null;
+
+function saveState() {
+  const state = {
+    title: document.getElementById("testTitleInput").value,
+    showMeta: document.getElementById("showMetaLine").checked,
+    includeKey: document.getElementById("includeAnswerKey").checked,
+    paperSize: document.getElementById("paperSizeSelect").value,
+    orientation: document.getElementById("orientationSelect").value,
+    density: document.getElementById("densitySelect").value,
+    copies: document.getElementById("copiesSelect").value,
+    variantsMode: document.getElementById("variantsMode").checked,
+    draft: testDraft
+  };
+  try { localStorage.setItem(STATE_KEY, JSON.stringify(state)); } catch (e) { /* хранилище недоступно — не критично */ }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+/* ============================================================
+   1. СПИСОК ТЕМ
+============================================================ */
+const topicListEl = document.getElementById("topicList");
+const allTopicIds = Object.keys(TOPICS);
+
+function renderTopicList(filter) {
+  const f = (filter || "").trim().toLowerCase();
+  topicListEl.innerHTML = "";
+  let shown = 0;
+  allTopicIds.forEach(id => {
+    const meta = TOPICS[id];
+    if (f && !meta.title.toLowerCase().includes(f)) return;
+    shown++;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "topic-pill" + (id === currentTopicId ? " active" : "");
+    btn.innerHTML = escapeHtml(meta.title) + (Array.isArray(meta.topicIds) ? ' <span class="mixed-badge">сборная</span>' : "");
+    btn.onclick = () => selectTopic(id);
+    topicListEl.appendChild(btn);
+  });
+  if (!shown) {
+    topicListEl.innerHTML = '<div class="topic-empty">Ничего не найдено</div>';
+  }
+}
+
+document.getElementById("topicSearch").addEventListener("input", e => renderTopicList(e.target.value));
+renderTopicList("");
+
+/* ============================================================
+   2. ЗАГРУЗКА ВОПРОСОВ ВЫБРАННОЙ ТЕМЫ
+   ------------------------------------------------------------
+   Тот же приём, что и в path.html: подключаем questionsFile
+   как обычный <script>, после его загрузки забираем глобальные
+   mcData/buildData/inputData/cardData/controlData. Для "смешанной"
+   темы (topicIds) грузим файлы каждой под-темы по очереди.
+============================================================ */
+function collectGlobals(title) {
+  return {
+    title: title,
+    mc: (typeof mcData !== "undefined") ? mcData.slice() : [],
+    build: (typeof buildData !== "undefined") ? buildData.slice() : [],
+    input: (typeof inputData !== "undefined") ? inputData.slice() : [],
+    card: (typeof cardData !== "undefined") ? cardData.slice() : [],
+    control: (typeof controlData !== "undefined") ? controlData.slice() : []
+  };
+}
+
+// Сбрасывает глобальные переменные с вопросами перед подключением
+// очередного questions_*.js. Без этого при переключении темы БЕЗ
+// перезагрузки страницы переменная (чаще всего cardData) может
+// "утечь" из предыдущей темы в текущую, если новый файл её вовсе
+// не объявляет (например, при переходе с лексики на грамматику).
+function resetQuestionGlobals() {
+  window.mcData = undefined;
+  window.buildData = undefined;
+  window.inputData = undefined;
+  window.cardData = undefined;
+  window.controlData = undefined;
+}
+
+function loadSingleForBuilder(file, title, cb) {
+  resetQuestionGlobals();
+  const s = document.createElement("script");
+  s.src = file;
+  s.onload = () => cb([collectGlobals(title)]);
+  s.onerror = () => cb(null);
+  document.body.appendChild(s);
+}
+
+function loadMixedForBuilder(topicIds, cb) {
+  let idx = 0;
+  const blocks = [];
+  function next() {
+    if (idx >= topicIds.length) { cb(blocks); return; }
+    const subMeta = TOPICS[topicIds[idx]];
+    if (!subMeta || !subMeta.questionsFile) { idx++; next(); return; }
+    resetQuestionGlobals();
+    const s = document.createElement("script");
+    s.src = subMeta.questionsFile;
+    s.onload = () => { blocks.push(collectGlobals(subMeta.title)); idx++; next(); };
+    s.onerror = () => { idx++; next(); };
+    document.body.appendChild(s);
+  }
+  next();
+}
+
+function selectTopic(id) {
+  currentTopicId = id;
+  renderTopicList(document.getElementById("topicSearch").value);
+  const meta = TOPICS[id];
+  const itemsSection = document.getElementById("itemsSection");
+  const itemsContainer = document.getElementById("itemsContainer");
+  itemsSection.style.display = "block";
+  document.getElementById("itemsSectionTitle").textContent = "2. Выберите задания — " + meta.title;
+  itemsContainer.innerHTML = '<div class="topic-empty">Загрузка...</div>';
+
+  if (Array.isArray(meta.topicIds)) {
+    loadMixedForBuilder(meta.topicIds, blocks => renderItemsContainer(blocks));
+  } else if (meta.questionsFile) {
+    loadSingleForBuilder(meta.questionsFile, meta.title, blocks => {
+      if (!blocks) { itemsContainer.innerHTML = '<div class="topic-empty">Не удалось загрузить файл вопросов этой темы.</div>'; return; }
+      renderItemsContainer(blocks);
+    });
+  } else {
+    itemsContainer.innerHTML = '<div class="topic-empty">У темы нет файла вопросов.</div>';
+  }
+}
+
+/* ============================================================
+   3. СПИСКИ ЗАДАНИЙ ДЛЯ ВЫБОРА (чекбоксы)
+============================================================ */
+function renderItemsContainer(blocks) {
+  const container = document.getElementById("itemsContainer");
+  container.innerHTML = "";
+
+  blocks.forEach(block => {
+    const mcAll = block.mc.map(row => ({ prompt: row[0], options: row[1], answerIndex: row[2], control: false }));
+    const buildAll = block.build.map(row => ({ words: row[0], sentence: row[1], control: false }));
+    const inputAll = block.input.map(row => ({ prompt: row[0], answer: row[1], control: false }));
+    const cardAll = block.card.map(pair => ({ en: pair[0], ru: pair[1], control: false }));
+
+    (block.control || []).forEach(row => {
+      if (row[0] === "mc") mcAll.push({ prompt: row[1], options: row[2], answerIndex: row[3], control: true });
+      else if (row[0] === "build") buildAll.push({ words: row[1], sentence: row[2], control: true });
+      else if (row[0] === "input") inputAll.push({ prompt: row[1], answer: row[2], control: true });
+      else if (row[0] === "card") cardAll.push({ en: row[1], ru: row[2], control: true });
+    });
+
+    if (blocks.length > 1) {
+      const h = document.createElement("div");
+      h.className = "topic-block-heading";
+      h.textContent = block.title;
+      container.appendChild(h);
+    }
+
+    let any = false;
+    if (mcAll.length) { container.appendChild(buildQtypeBlock("Выбор варианта", mcAll, "mc", block.title)); any = true; }
+    if (buildAll.length) { container.appendChild(buildQtypeBlock("Собери предложение", buildAll, "build", block.title)); any = true; }
+    if (inputAll.length) { container.appendChild(buildQtypeBlock("Впиши слово", inputAll, "input", block.title)); any = true; }
+    if (cardAll.length) { container.appendChild(buildCardBlock(cardAll, block.title)); any = true; }
+
+    if (!any) {
+      const empty = document.createElement("div");
+      empty.className = "topic-empty";
+      empty.textContent = "В этой теме пока нет вопросов.";
+      container.appendChild(empty);
+    }
+  });
+}
+
+function describeItem(type, item) {
+  const ctrlBadge = item.control ? ' <span class="badge-control">КР</span>' : "";
+  if (type === "mc") {
+    const opts = item.options.map((o, i) => i === item.answerIndex ? "<strong>" + escapeHtml(o) + "</strong>" : escapeHtml(o)).join(" / ");
+    return escapeHtml(item.prompt) + ctrlBadge + '<br><span class="qopts">' + opts + "</span>";
+  }
+  if (type === "build") {
+    return escapeHtml(item.sentence) + ctrlBadge;
+  }
+  if (type === "input") {
+    return escapeHtml(item.prompt) + ctrlBadge + ' <span class="qopts">→ ' + escapeHtml(item.answer.split("|").map(function (v) { return v.trim(); }).join(" / ")) + "</span>";
+  }
+  return "";
+}
+
+function buildQtypeBlock(label, items, type, sourceTitle) {
+  const wrap = document.createElement("div");
+  wrap.className = "qtype-block";
+
+  const h = document.createElement("h4");
+  h.textContent = label + " (" + items.length + ")";
+  wrap.appendChild(h);
+
+  const selectAllRow = document.createElement("label");
+  selectAllRow.className = "select-all-row";
+  const selectAllCb = document.createElement("input");
+  selectAllCb.type = "checkbox";
+  selectAllRow.appendChild(selectAllCb);
+  selectAllRow.appendChild(document.createTextNode("Выбрать все"));
+  wrap.appendChild(selectAllRow);
+
+  const list = document.createElement("div");
+  const itemCheckboxes = [];
+  items.forEach(item => {
+    const row = document.createElement("label");
+    row.className = "qitem";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    itemCheckboxes.push(cb);
+    row.appendChild(cb);
+    const textEl = document.createElement("div");
+    textEl.className = "qtext";
+    textEl.innerHTML = describeItem(type, item);
+    row.appendChild(textEl);
+    list.appendChild(row);
+  });
+  wrap.appendChild(list);
+
+  selectAllCb.onchange = () => { itemCheckboxes.forEach(cb => { cb.checked = selectAllCb.checked; }); };
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "button";
+  addBtn.className = "mini-btn mini-btn-blue";
+  addBtn.style.marginTop = "10px";
+  addBtn.textContent = "Добавить выбранное в тест";
+  addBtn.onclick = () => {
+    let added = 0;
+    itemCheckboxes.forEach((cb, idx) => {
+      if (!cb.checked) return;
+      testDraft.push(makeDraftItem(type, items[idx], sourceTitle));
+      cb.checked = false;
+      added++;
+    });
+    selectAllCb.checked = false;
+    if (added > 0) { saveState(); renderPreview(); updateDraftCount(); }
+  };
+  wrap.appendChild(addBtn);
+
+  return wrap;
+}
+
+function buildCardBlock(items, sourceTitle) {
+  const wrap = document.createElement("div");
+  wrap.className = "qtype-block";
+
+  const h = document.createElement("h4");
+  h.textContent = "Словарные карточки (" + items.length + ")";
+  wrap.appendChild(h);
+
+  const dirId = "dir_" + Math.random().toString(36).slice(2);
+  const dirRow = document.createElement("div");
+  dirRow.className = "card-direction-row";
+  dirRow.innerHTML = 'Направление для пунктов «по одному»:' +
+    '<select id="' + dirId + '">' +
+    '<option value="en2ru">Английский → Русский</option>' +
+    '<option value="ru2en">Русский → Английский</option>' +
+    "</select>";
+  wrap.appendChild(dirRow);
+
+  const selectAllRow = document.createElement("label");
+  selectAllRow.className = "select-all-row";
+  const selectAllCb = document.createElement("input");
+  selectAllCb.type = "checkbox";
+  selectAllRow.appendChild(selectAllCb);
+  selectAllRow.appendChild(document.createTextNode("Выбрать все"));
+  wrap.appendChild(selectAllRow);
+
+  const list = document.createElement("div");
+  const itemCheckboxes = [];
+  items.forEach(item => {
+    const row = document.createElement("label");
+    row.className = "qitem";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    itemCheckboxes.push(cb);
+    row.appendChild(cb);
+    const textEl = document.createElement("div");
+    textEl.className = "qtext";
+    textEl.innerHTML = escapeHtml(String(item.en).split("|").map(function (v) { return v.trim(); }).join(" / ")) + " — " + escapeHtml(String(item.ru).split("|").map(function (v) { return v.trim(); }).join(" / ")) + (item.control ? ' <span class="badge-control">КР</span>' : "");
+    row.appendChild(textEl);
+    list.appendChild(row);
+  });
+  wrap.appendChild(list);
+
+  selectAllCb.onchange = () => { itemCheckboxes.forEach(cb => { cb.checked = selectAllCb.checked; }); };
+
+  const btnRow = document.createElement("div");
+  btnRow.className = "mini-btn-row";
+
+  const addTranslateBtn = document.createElement("button");
+  addTranslateBtn.type = "button";
+  addTranslateBtn.className = "mini-btn mini-btn-blue";
+  addTranslateBtn.textContent = "Добавить как перевод (по одному)";
+  addTranslateBtn.onclick = () => {
+    const dir = document.getElementById(dirId).value;
+    let added = 0;
+    itemCheckboxes.forEach((cb, idx) => {
+      if (!cb.checked) return;
+      testDraft.push(makeDraftItem("translate", Object.assign({}, items[idx], { direction: dir }), sourceTitle));
+      cb.checked = false;
+      added++;
+    });
+    selectAllCb.checked = false;
+    if (added > 0) { saveState(); renderPreview(); updateDraftCount(); }
+  };
+
+  const addMatchBtn = document.createElement("button");
+  addMatchBtn.type = "button";
+  addMatchBtn.className = "mini-btn mini-btn-purple";
+  addMatchBtn.textContent = "Добавить как соединение (2 столбика)";
+  addMatchBtn.onclick = () => {
+    const chosen = [];
+    itemCheckboxes.forEach((cb, idx) => { if (cb.checked) chosen.push(items[idx]); });
+    if (chosen.length < 2) { alert("Выберите хотя бы 2 пары для задания на соединение."); return; }
+    testDraft.push(makeDraftItem("match", { pairs: chosen.map(p => [String(p.en).split("|")[0].trim(), String(p.ru).split("|")[0].trim()]) }, sourceTitle));
+    itemCheckboxes.forEach(cb => { cb.checked = false; });
+    selectAllCb.checked = false;
+    saveState(); renderPreview(); updateDraftCount();
+  };
+
+  btnRow.appendChild(addTranslateBtn);
+  btnRow.appendChild(addMatchBtn);
+  wrap.appendChild(btnRow);
+
+  return wrap;
+}
+
+/* ============================================================
+   4. ЧЕРНОВИК ТЕСТА (testDraft) И ПРЕВЬЮ / ПЕЧАТЬ
+============================================================ */
+function makeDraftItem(type, data, sourceTitle) {
+  const id = draftIdCounter++;
+  if (type === "mc") {
+    return { id: id, type: type, prompt: data.prompt, options: shuffleArray(data.options), answer: data.options[data.answerIndex], sourceTitle: sourceTitle };
+  }
+  if (type === "build") {
+    return { id: id, type: type, words: shuffleArray(data.words), sentence: data.sentence, sourceTitle: sourceTitle };
+  }
+  if (type === "input") {
+    return { id: id, type: type, prompt: data.prompt, answer: data.answer, sourceTitle: sourceTitle };
+  }
+  if (type === "translate") {
+    const word = String(data.direction === "en2ru" ? data.en : data.ru).split("|")[0].trim();
+    const answer = data.direction === "en2ru" ? data.ru : data.en;
+    return { id: id, type: type, word: word, answer: answer, direction: data.direction, sourceTitle: sourceTitle };
+  }
+  if (type === "match") {
+    const n = data.pairs.length;
+    const rightOrder = shuffleArray(Array.from({ length: n }, (_, i) => i));
+    return { id: id, type: type, pairs: data.pairs, rightOrder: rightOrder, sourceTitle: sourceTitle };
+  }
+  return { id: id, type: type, sourceTitle: sourceTitle };
+}
+
+function renderPrintItem(item) {
+  if (item.type === "mc") {
+    const opts = item.options.map((o, i) => String.fromCharCode(97 + i) + ") " + escapeHtml(o)).join("&nbsp;&nbsp;&nbsp;");
+    return escapeHtml(item.prompt) + "<br>" + opts;
+  }
+  if (item.type === "build") {
+    return "Составь предложение: <em>" + item.words.map(escapeHtml).join(" / ") + "</em>" +
+      '<br><span class="blank-line" style="display:block;min-width:100%;margin-top:8px;">&nbsp;</span>';
+  }
+  if (item.type === "input") {
+    return escapeHtml(item.prompt) + ' <span class="blank-line"></span>';
+  }
+  if (item.type === "translate") {
+    return "Переведи: <strong>" + escapeHtml(item.word) + '</strong> <span class="blank-line"></span>';
+  }
+  if (item.type === "match") {
+    const leftHtml = item.pairs.map((p, i) => (i + 1) + ". " + escapeHtml(p[0])).join("<br>");
+    const rightHtml = item.rightOrder.map((origIdx, pos) => MATCH_LETTERS[pos] + ") " + escapeHtml(item.pairs[origIdx][1])).join("<br>");
+    return "Соедини слова с переводом (напиши букву рядом с номером):" +
+      '<table class="match-table"><tr><td>' + leftHtml + "</td><td>" + rightHtml + "</td></tr></table>";
+  }
+  return "";
+}
+
+function renderAnswerKeyLine(item) {
+  if (item.type === "mc") return escapeHtml(item.prompt) + " — <strong>" + escapeHtml(item.answer) + "</strong>";
+  if (item.type === "build") return escapeHtml(item.sentence);
+  if (item.type === "input") return escapeHtml(item.prompt) + " — <strong>" + escapeHtml(item.answer.split("|").map(function (v) { return v.trim(); }).join(" / ")) + "</strong>";
+  if (item.type === "translate") return escapeHtml(item.word) + " — <strong>" + escapeHtml(item.answer.split("|").map(function (v) { return v.trim(); }).join(" / ")) + "</strong>";
+  if (item.type === "match") {
+    // Пары по смыслу (слово – перевод), а не по буквам колонки —
+    // так ключ не зависит от расположения букв.
+    const lines = item.pairs.map(p => escapeHtml(p[0]) + " – " + escapeHtml(p[1]));
+    return "Соответствия: " + lines.join(", ");
+  }
+  return "";
+}
+
+// ------------------------------------------------------------
+//  "РАЗНЫЕ ВАРИАНТЫ": у каждого варианта своё ПОРЯДОК заданий.
+//  Само содержание заданий (варианты ответа, слова, колонки) у всех
+//  одинаковое — меняется только то, в каком порядке они идут.
+//  Вариант 1 — в порядке, как учитель собрал тест. Остальные —
+//  случайные перестановки, подобранные так, чтобы на одном и том же
+//  номере у разных вариантов по возможности были РАЗНЫЕ задания.
+// ------------------------------------------------------------
+let variantOrderCache = { sig: "", orders: [] };
+
+function countSamePositions(a, b) {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (a[i].id === b[i].id) n++;
+  return n;
+}
+
+function generateVariantOrders(items, copies) {
+  const orders = [items.slice()]; // вариант 1 — исходный порядок
+  for (let v = 1; v < copies; v++) {
+    let best = null, bestScore = Infinity;
+    for (let attempt = 0; attempt < 300; attempt++) {
+      const cand = shuffleArray(items);
+      let score = 0;
+      for (let k = 0; k < orders.length; k++) score += countSamePositions(cand, orders[k]);
+      if (score < bestScore) { best = cand; bestScore = score; }
+      if (score === 0) break;
+    }
+    orders.push(best || shuffleArray(items));
+  }
+  return orders;
+}
+
+// Порядки хранятся, пока не поменялся набор заданий или число копий —
+// иначе они бы менялись при каждом нажатии клавиши в названии теста.
+function getVariantOrders(copies, forceNew) {
+  const sig = testDraft.map(i => i.id).join(",") + "|" + copies;
+  if (forceNew || variantOrderCache.sig !== sig) {
+    variantOrderCache = { sig: sig, orders: generateVariantOrders(testDraft, copies) };
+  }
+  return variantOrderCache.orders;
+}
+
+function buildTestBodyHtml(useVariantRender, variantNumber, items) {
+  items = items || testDraft;
+  const title = document.getElementById("testTitleInput").value.trim() || "Проверочная работа";
+  const showMeta = document.getElementById("showMetaLine").checked;
+
+  let html = '<div class="print-header"><h1>' + escapeHtml(title) +
+    (useVariantRender ? ' <span style="font-size:14px;font-weight:700;color:var(--purple-dark);">— Вариант ' + variantNumber + '</span>' : '') +
+    "</h1>";
+  if (showMeta) {
+    html += '<div class="print-meta-line">' +
+      '<span>Имя: <span class="blank-line" style="min-width:180px;"></span></span>' +
+      '<span>Класс: <span class="blank-line" style="min-width:70px;"></span></span>' +
+      '<span>Дата: <span class="blank-line" style="min-width:90px;"></span></span>' +
+      "</div>";
+  }
+  html += "</div>";
+
+  if (testDraft.length === 0) {
+    html += '<div class="empty-draft-msg no-print">Пока не выбрано ни одного задания. Выберите тему выше и добавьте вопросы в тест.</div>';
+  } else {
+    html += '<ol class="print-questions">';
+    items.forEach(item => {
+      const itemHtml = renderPrintItem(item);
+      html += "<li>" + itemHtml +
+        ' <button type="button" class="no-print remove-item-btn" data-remove-id="' + item.id + '">' + icon("x") + ' убрать</button></li>';
+    });
+    html += "</ol>";
+  }
+  return html;
+}
+
+function renderPreview() {
+  const printArea = document.getElementById("printArea");
+  const includeKey = document.getElementById("includeAnswerKey").checked;
+  const copies = parseInt(document.getElementById("copiesSelect").value, 10) || 1;
+  const variantsMode = copies > 1 && document.getElementById("variantsMode").checked;
+  let variantOrders = null;
+
+  let html;
+  if (copies > 1) {
+    const grid = COPIES_GRID[copies] || { cols: copies, rows: 1 };
+    html = '<div class="copies-grid" style="grid-template-columns:repeat(' + grid.cols + ',1fr);grid-template-rows:repeat(' + grid.rows + ',auto);">';
+    if (variantsMode) {
+      // Каждая копия — тот же набор заданий, но в своём порядке.
+      variantOrders = getVariantOrders(copies, false);
+      for (let i = 0; i < copies; i++) {
+        html += '<div class="copy-block">' + buildTestBodyHtml(true, i + 1, variantOrders[i]) + "</div>";
+      }
+    } else {
+      // Тот же тест печатается N раз в сетке — после печати режется
+      // по пунктирным рамкам на N одинаковых бланков.
+      const bodyHtml = buildTestBodyHtml(false);
+      for (let i = 0; i < copies; i++) {
+        html += '<div class="copy-block">' + bodyHtml + "</div>";
+      }
+    }
+    html += "</div>";
+  } else {
+    html = buildTestBodyHtml(false);
+  }
+
+  if (includeKey && testDraft.length > 0) {
+    if (variantsMode && variantOrders) {
+      // Ключ отдельно для каждого варианта — в том же порядке, что и в бланке.
+      html += '<div class="answer-key"><h2>Ключ с ответами</h2><div class="answer-key-variants">';
+      variantOrders.forEach((order, vi) => {
+        html += '<div class="answer-key-variant"><h3>Вариант ' + (vi + 1) + "</h3><ol>";
+        order.forEach(item => { html += "<li>" + renderAnswerKeyLine(item) + "</li>"; });
+        html += "</ol></div>";
+      });
+      html += "</div></div>";
+    } else {
+      html += '<div class="answer-key"><h2>Ключ с ответами</h2><ol>';
+      testDraft.forEach(item => { html += "<li>" + renderAnswerKeyLine(item) + "</li>"; });
+      html += "</ol></div>";
+    }
+  }
+
+  printArea.innerHTML = html;
+
+  printArea.querySelectorAll("[data-remove-id]").forEach(btn => {
+    btn.onclick = () => removeDraftItem(Number(btn.getAttribute("data-remove-id")));
+  });
+}
+
+function removeDraftItem(id) {
+  testDraft = testDraft.filter(i => i.id !== id);
+  saveState();
+  renderPreview();
+  updateDraftCount();
+}
+
+function updateDraftCount() {
+  document.getElementById("draftCount").textContent = "Выбрано заданий: " + testDraft.length;
+}
+
+/* ============================================================
+   5. РАЗМЕР ЛИСТА / ОРИЕНТАЦИЯ / ПЛОТНОСТЬ
+   ------------------------------------------------------------
+   @page управляет тем, какой размер и ориентацию листа браузер
+   предложит в диалоге печати (поддержка зависит от браузера, но
+   в Chrome работает надёжно). Плотность — обычный CSS-класс на
+   #printArea, поэтому сразу видна и в предпросмотре. "Копии на
+   листе" — это не @page, а структура самого printArea (см.
+   renderPreview/buildTestBodyHtml).
+============================================================ */
+function applyPrintSettings() {
+  const paper = document.getElementById("paperSizeSelect").value;
+  const orientation = document.getElementById("orientationSelect").value;
+  const density = document.getElementById("densitySelect").value;
+
+  const marginMm = DENSITY_MARGIN_MM[density] || DENSITY_MARGIN_MM.normal;
+  document.getElementById("pageSizeStyle").textContent =
+    "@page { size: " + (PAPER_SIZE_MAP[paper] || "A4") + " " + orientation + "; margin: " + marginMm + "mm; }";
+
+  const printArea = document.getElementById("printArea");
+  printArea.classList.remove("density-normal", "density-compact", "density-tight");
+  printArea.classList.add("density-" + density);
+}
+
+/* ============================================================
+   6. НАСТРОЙКИ / КНОПКИ ВНИЗУ ЭКРАНА
+============================================================ */
+document.getElementById("testTitleInput").addEventListener("input", () => { saveState(); renderPreview(); });
+document.getElementById("showMetaLine").addEventListener("change", () => { saveState(); renderPreview(); });
+document.getElementById("includeAnswerKey").addEventListener("change", () => { saveState(); renderPreview(); });
+document.getElementById("paperSizeSelect").addEventListener("change", () => { saveState(); applyPrintSettings(); });
+document.getElementById("orientationSelect").addEventListener("change", () => { saveState(); applyPrintSettings(); });
+document.getElementById("densitySelect").addEventListener("change", () => { saveState(); applyPrintSettings(); });
+function updateReshuffleRowVisibility() {
+  const copies = parseInt(document.getElementById("copiesSelect").value, 10) || 1;
+  const on = copies > 1 && document.getElementById("variantsMode").checked;
+  document.getElementById("reshuffleRow").style.display = on ? "block" : "none";
+}
+
+function updateVariantsModeRowVisibility() {
+  const copies = parseInt(document.getElementById("copiesSelect").value, 10) || 1;
+  const row = document.getElementById("variantsModeRow");
+  row.style.display = copies > 1 ? "flex" : "none";
+  updateReshuffleRowVisibility();
+  if (copies <= 1 && document.getElementById("variantsMode").checked) {
+    // При одной копии "разным вариантам" нечего перемешивать между —
+    // снимаем галочку, чтобы настройка не осталась молча включённой.
+    document.getElementById("variantsMode").checked = false;
+  }
+}
+
+document.getElementById("copiesSelect").addEventListener("change", () => {
+  // Широкая сетка (больше столбцов, чем строк) почти всегда удобнее
+  // на альбомном листе — переключаем автоматически, учитель может
+  // вернуть портрет вручную.
+  const copies = parseInt(document.getElementById("copiesSelect").value, 10) || 1;
+  const grid = COPIES_GRID[copies] || { cols: copies, rows: 1 };
+  if (grid.cols > grid.rows) {
+    document.getElementById("orientationSelect").value = "landscape";
+  }
+  updateVariantsModeRowVisibility();
+  saveState(); renderPreview(); applyPrintSettings();
+});
+document.getElementById("variantsMode").addEventListener("change", () => { updateReshuffleRowVisibility(); saveState(); renderPreview(); });
+document.getElementById("reshuffleVariantsBtn").addEventListener("click", () => {
+  const copies = parseInt(document.getElementById("copiesSelect").value, 10) || 1;
+  getVariantOrders(copies, true);
+  renderPreview();
+});
+
+document.getElementById("clearDraftBtn").addEventListener("click", () => {
+  if (testDraft.length === 0) return;
+  if (confirm("Удалить все выбранные задания из черновика теста?")) {
+    testDraft = [];
+    saveState(); renderPreview(); updateDraftCount();
+  }
+});
+
+document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+/* ---------- Восстановление сохранённых настроек и первый рендер ---------- */
+if (savedState) {
+  if (typeof savedState.title === "string") document.getElementById("testTitleInput").value = savedState.title;
+  if (typeof savedState.showMeta === "boolean") document.getElementById("showMetaLine").checked = savedState.showMeta;
+  if (typeof savedState.includeKey === "boolean") document.getElementById("includeAnswerKey").checked = savedState.includeKey;
+  if (typeof savedState.paperSize === "string") document.getElementById("paperSizeSelect").value = savedState.paperSize;
+  if (typeof savedState.orientation === "string") document.getElementById("orientationSelect").value = savedState.orientation;
+  if (typeof savedState.density === "string") document.getElementById("densitySelect").value = savedState.density;
+  if (typeof savedState.copies === "string") document.getElementById("copiesSelect").value = savedState.copies;
+  if (typeof savedState.variantsMode === "boolean") document.getElementById("variantsMode").checked = savedState.variantsMode;
+}
+updateVariantsModeRowVisibility();
+renderPreview();
+applyPrintSettings();
+updateDraftCount();
+
+// ---------- ПЕРЕКЛЮЧАТЕЛЬ ТЁМНОЙ ТЕМЫ ----------
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+applyThemeToggleUI(themeToggleBtn);
+themeToggleBtn.addEventListener("click", () => {
+  setDarkEnabled(!isDarkEnabled());
+  applyThemeToggleUI(themeToggleBtn);
+});
+</script>
+</body>
+</html>
+

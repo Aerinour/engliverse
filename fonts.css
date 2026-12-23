@@ -1,0 +1,146 @@
+/* ============================================================
+   FONTS.CSS — шрифты всего приложения:
+     • русский текст (кириллица) — Nunito;
+     • английский текст (латиница), цифры и знаки — Fredoka.
+   Подключается в index.html, path.html, question-editor.html
+   и print-test.html.
+   ------------------------------------------------------------
+   КАК ЭТО РАБОТАЕТ:
+   Файлы шрифтов лежат РЯДОМ с index.html (или в подпапке fonts/):
+     Nunito-VariableFont_wght.ttf          — для русских букв
+     Fredoka-VariableFont_wdth,wght.ttf    — для английских букв
+   Больше ничего делать не нужно.
+   Nunito подключён только для кириллицы (unicode-range), поэтому
+   английский текст остаётся Fredoka. (В самой Fredoka кириллицы
+   нет — поэтому русские буквы берутся из Nunito.)
+
+   Если какого-то файла нет, ничего не сломается — браузер возьмёт
+   следующий шрифт из списка в самом низу файла:
+   Nunito -> Fredoka -> Fredoka One (необязательный, лежит рядом
+   как FredokaOne-Regular.ttf) -> Comfortaa (необязательный) ->
+   Segoe UI / системный.
+
+   ЧТОБЫ СМЕНИТЬ ШРИФТ — поправьте список в самом низу файла
+   (правило "ШРИФТ ПО УМОЛЧАНИЮ").
+============================================================ */
+
+/* ---------- NUNITO (ТОЛЬКО кириллица; вариативный, толщина 200–1000) ---------- */
+/* Скачать: https://fonts.google.com/specimen/Nunito
+   Нужен файл Nunito-VariableFont_wght.ttf из распакованного архива.
+   Толщины у Nunito настоящие (400/600/700/800), поэтому жирный
+   русский текст выглядит жирным, а обычный — обычным. */
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  unicode-range: U+0400-052F, U+1C80-1C8F, U+2116, U+2DE0-2DFF, U+A640-A69F;
+  src:
+    url("Nunito-VariableFont_wght.ttf") format("truetype"),
+    url("fonts/Nunito-VariableFont_wght.ttf") format("truetype"),
+    url("Nunito%5Bwght%5D.ttf") format("truetype"),
+    url("fonts/Nunito%5Bwght%5D.ttf") format("truetype"),
+    url("Nunito.ttf") format("truetype"),
+    url("fonts/Nunito.ttf") format("truetype"),
+    url("Nunito.woff2") format("woff2"),
+    url("fonts/Nunito.woff2") format("woff2");
+}
+
+/* ---------- FREDOKA (латиница; вариативный, толщина 300–700) ---------- */
+/* Скачать: https://fonts.google.com/specimen/Fredoka
+   Нужен файл Fredoka-VariableFont_wdth,wght.ttf из распакованного
+   архива (в имени файла есть запятая — так и должно быть).
+   Толщины настоящие: обычный текст — обычный, жирный — жирный.
+   Кириллицы в этом шрифте нет, для неё есть Nunito (выше). */
+@font-face {
+  font-family: "Fredoka";
+  font-style: normal;
+  font-weight: 300 700;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  src:
+    url("Fredoka-VariableFont_wdth,wght.ttf") format("truetype"),
+    url("fonts/Fredoka-VariableFont_wdth,wght.ttf") format("truetype"),
+    url("Fredoka%5Bwdth%2Cwght%5D.ttf") format("truetype"),
+    url("fonts/Fredoka%5Bwdth%2Cwght%5D.ttf") format("truetype"),
+    url("Fredoka.ttf") format("truetype"),
+    url("fonts/Fredoka.ttf") format("truetype"),
+    url("Fredoka.woff2") format("woff2"),
+    url("fonts/Fredoka.woff2") format("woff2");
+}
+
+/* ---------- FREDOKA ONE (необязательный запасной; одна жирность, кириллица + латиница) ---------- */
+/* У шрифта одно начертание, поэтому указан весь диапазон 100–900:
+   так браузер не будет "утолщать" его искусственно там, где
+   приложение просит жирный текст (600/700/800). */
+@font-face {
+  font-family: "Fredoka One";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src:
+    url("FredokaOne-Regular.ttf") format("truetype"),
+    url("fonts/FredokaOne-Regular.ttf") format("truetype"),
+    url("FredokaOne-Regular.woff2") format("woff2"),
+    url("fonts/FredokaOne-Regular.woff2") format("woff2");
+}
+
+/* ============================================================
+   COMFORTAA (необязательный запасной шрифт)
+============================================================ */
+
+/* ---------- ВАРИАНТ А: один "вариативный" файл (толщина 300–700) ---------- */
+@font-face {
+  font-family: "Comfortaa";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src:
+    url("Comfortaa-VariableFont_wght.ttf") format("truetype"),
+    url("fonts/Comfortaa-VariableFont_wght.ttf") format("truetype"),
+    url("Comfortaa%5Bwght%5D.ttf") format("truetype"),
+    url("fonts/Comfortaa%5Bwght%5D.ttf") format("truetype"),
+    url("Comfortaa.ttf") format("truetype"),
+    url("fonts/Comfortaa.ttf") format("truetype"),
+    url("Comfortaa.woff2") format("woff2"),
+    url("fonts/Comfortaa.woff2") format("woff2");
+}
+
+/* ---------- ВАРИАНТ Б: обычные файлы Regular + Bold ---------- */
+/* Отдельное имя семейства нужно, чтобы браузер спокойно перешёл
+   на эти файлы, если варианта А нет. Жирность 600/800, которую
+   использует приложение, автоматически берёт Bold. */
+@font-face {
+  font-family: "Comfortaa Static";
+  font-style: normal;
+  font-weight: 100 500;
+  font-display: swap;
+  src:
+    local("Comfortaa Regular"),
+    local("Comfortaa-Regular"),
+    url("Comfortaa-Regular.ttf") format("truetype"),
+    url("fonts/Comfortaa-Regular.ttf") format("truetype"),
+    url("static/Comfortaa-Regular.ttf") format("truetype"),
+    url("Comfortaa-Regular.woff2") format("woff2"),
+    url("fonts/Comfortaa-Regular.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Comfortaa Static";
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src:
+    local("Comfortaa Bold"),
+    local("Comfortaa-Bold"),
+    url("Comfortaa-Bold.ttf") format("truetype"),
+    url("fonts/Comfortaa-Bold.ttf") format("truetype"),
+    url("static/Comfortaa-Bold.ttf") format("truetype"),
+    url("Comfortaa-Bold.woff2") format("woff2"),
+    url("fonts/Comfortaa-Bold.woff2") format("woff2");
+}
+
+/* ---------- ШРИФТ ПО УМОЛЧАНИЮ (для всех страниц) ---------- */
+html, body,
+button, input, select, textarea {
+  font-family: "Nunito", "Fredoka", "Fredoka One", "Comfortaa", "Comfortaa Static", "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
